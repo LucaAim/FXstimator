@@ -71,8 +71,14 @@ def _style(fig: go.Figure, title: str, *, height: int = 380) -> go.Figure:
         plot_bgcolor="white",
         paper_bgcolor="white",
         height=height,
-        margin={"l": 10, "r": 50, "t": 70 if title else 10, "b": 40},
-        legend={"orientation": "h", "y": -0.18, "x": 0, "font": {"color": MUTED}},
+        margin={"l": 10, "r": 50, "t": 90 if title else 36, "b": 40},
+        legend={
+            "orientation": "h",
+            "yanchor": "bottom",
+            "y": 1.0,
+            "x": 0,
+            "font": {"color": MUTED},
+        },
         barcornerradius=8,
         bargap=0.35,
         hoverlabel={
@@ -163,7 +169,7 @@ def closure_ecdf(returns: pd.DataFrame, quote: str, title: str) -> go.Figure:
             line={"color": KIND_COLORS[kind], "width": 3},
         )
     fig.update_xaxes(title=f"Move in EUR/{quote} larger than, %", ticksuffix="%")
-    fig.update_yaxes(title="Share of moves", type="log", tickformat=".1%")
+    fig.update_yaxes(title="Share of moves", type="log", tickformat=".2~%")
     return _style(fig, title)
 
 

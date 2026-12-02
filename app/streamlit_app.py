@@ -382,7 +382,7 @@ def footer(providers: dict[str, Provider], source_label: str) -> None:
 
 def main() -> None:
     """Page layout: a one-line why, fees, then one tab per question."""
-    st.set_page_config(page_title="FX Conversion-Cost Analyser", page_icon="💶")
+    st.set_page_config(page_title="FXstimator · what converting euros costs", page_icon="💶")
     st.html(f"<style>{CSS}</style>")
     panel, source_label = load_rates()
     wide = rates_wide(panel)
