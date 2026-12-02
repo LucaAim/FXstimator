@@ -51,7 +51,6 @@ SETTINGS = Settings(
     snapshot_path=ROOT / "app" / "data" / "fx_rates_snapshot.parquet",
 )
 CUSTOM_PERSONA = "custom"
-REFERENCE_QUOTE = "USD"
 SPLIT_AMOUNT_EUR = 50_000
 SPLIT_PARTS = 12
 WAIT_DAYS = [1, 5, 10, 20, 40, 60]
@@ -64,8 +63,6 @@ TABS = [
 ]
 CSS = """
 <style>
-.fx-kicker {color:#6B7280; font-weight:600; font-size:0.75rem; letter-spacing:0.06em;
-            text-transform:uppercase;}
 .fx-num {font-size:2rem; font-weight:700; line-height:1.15; color:#111111;}
 .fx-label {color:#6B7280; font-size:0.85rem; line-height:1.35; margin-bottom:0.5rem;}
 </style>
@@ -128,11 +125,6 @@ def status_badge(provider: Provider, adjusted: set[str]) -> str:
     return ":green-badge[Sourced]" if provider.verified else ":gray-badge[Unverified]"
 
 
-def placeholders(providers: dict[str, Provider], adjusted: set[str]) -> list[str]:
-    """Providers still on an unsourced default fee."""
-    return [p.label for k, p in providers.items() if not (p.verified or p.custom or k in adjusted)]
-
-
 def answer(verdict: Verdict) -> None:
     """The plain answer, first thing in each tab."""
     with st.container(border=True):
@@ -146,17 +138,6 @@ def answer(verdict: Verdict) -> None:
         )
 
 
-def card(kicker: str, number: str, label: str, text: str) -> None:
-    """One finding: what it's about, one number, one sentence."""
-    with st.container(border=True, height="stretch"):
-        st.markdown(
-            f'<div class="fx-kicker">{kicker}</div><div class="fx-num">{number}</div>'
-            f'<div class="fx-label">{label}</div>',
-            unsafe_allow_html=True,
-        )
-        st.markdown(text)
-
-
 def year_of_conversions(
     persona: Persona, wide: pd.DataFrame, year: int | None = None
 ) -> tuple[list[Conversion], int]:
@@ -167,13 +148,6 @@ def year_of_conversions(
     return persona_conversions(persona, chosen, fixing_dates), chosen
 
 
-def provider_gap(persona: Persona, providers: dict[str, Provider], wide: pd.DataFrame) -> Decimal:
-    """Annual cost of the dearest minus the cheapest provider for a persona."""
-    convs, _ = year_of_conversions(persona, wide)
-    totals = [c.total_eur for c in cost_by_provider(convs, providers).values()]
-    return max(totals) - min(totals)
-
-
 def weekend_surcharge(providers: dict[str, Provider]) -> tuple[float | None, str]:
     """The largest weekend surcharge among the providers, to compare with the actual risk."""
     charging = [p for p in providers.values() if p.fees.weekend_surcharge_pct > 0]
@@ -181,51 +155,6 @@ def weekend_surcharge(providers: dict[str, Provider]) -> tuple[float | None, str
         return None, ""
     top = max(charging, key=lambda p: p.fees.weekend_surcharge_pct)
     return float(top.fees.weekend_surcharge_pct), top.label
-
-
-def overview(
-    providers: dict[str, Provider],
-    adjusted: set[str],
-    personas: dict[str, Persona],
-    wide: pd.DataFrame,
-) -> None:
-    """Four findings, computed from the data with default inputs."""
-    quote = REFERENCE_QUOTE if REFERENCE_QUOTE in wide.columns else wide.columns[0]
-    rates = wide[quote].dropna()
-    window = SETTINGS.splitting_window_days
-    parts = min(SPLIT_PARTS, window)
-    split = insights.split_verdict(
-        cached_split(rates, (parts,), window), parts, float(SPLIT_AMOUNT_EUR)
-    )
-    surcharge, who = weekend_surcharge(providers)
-    weekend = insights.weekend_verdict(rates, SETTINGS.large_move_thresholds[0], surcharge, who)
-    forecast = insights.forecast_verdict(cached_forecast(rates))
-    gap = provider_gap(personas["sme"], providers, wide) if "sme" in personas else Decimal(0)
-
-    cols = st.columns(4)
-    with cols[0]:
-        card(
-            "Provider",
-            insights.eur(gap),
-            "a year, cheapest vs dearest, for a business converting €50,000 a month",
-            "**The provider is your biggest lever.**",
-        )
-    with cols[1]:
-        card(
-            "Splitting",
-            split.key_number,
-            f"less lost in a bad month, converting €50,000 in {parts} parts",
-            "**Splitting won't beat the market, but it softens bad timing.**",
-        )
-    with cols[2]:
-        card("Weekends", weekend.key_number, weekend.key_label, f"**{weekend.headline}**")
-    with cols[3]:
-        card("Timing", forecast.key_number, forecast.key_label, f"**{forecast.headline}**")
-    note = f"EUR/{quote}, default inputs."
-    unsourced = placeholders(providers, adjusted)
-    if unsourced:
-        note += f" {', '.join(unsourced)}: placeholder fee until you set yours in the sidebar."
-    st.caption(note)
 
 
 def persona_picker(personas: dict[str, Persona], quotes: list[str]) -> Persona:
@@ -449,7 +378,7 @@ def footer(providers: dict[str, Provider], source_label: str) -> None:
 
 
 def main() -> None:
-    """Page layout: why, what the data says, then one tab per question."""
+    """Page layout: a one-line why, then one tab per question."""
     st.set_page_config(page_title="FX Conversion-Cost Analyser", page_icon="💶", layout="wide")
     st.html(CSS)
     panel, source_label = load_rates()
@@ -478,9 +407,6 @@ def main() -> None:
             "The link in your address bar reopens this exact scenario."
         )
 
-    overview(providers, adjusted, personas, wide)
-
-    st.markdown("### Your situation")
     st.caption("Pick a question below. Fees are editable in the sidebar.")
     tabs = st.tabs(TABS)
     with tabs[0]:
