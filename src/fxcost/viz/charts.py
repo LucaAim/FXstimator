@@ -12,15 +12,25 @@ from fxcost.domain.costs import CostBreakdown
 from fxcost.domain.sensitivity import SweepPoint
 
 FONT = "Inter, Segoe UI, Helvetica, Arial, sans-serif"
-TEXT = "#111111"
+TEXT = "#191C1F"
 MUTED = "#6B7280"
-GRID = "#EEF0F3"
-KIND_COLORS = {ORDINARY: "#9ca3af", CLOSURE: "#d62728"}
+GRID = "#F0F2F5"
+BLUE, VIOLET, PINK, TEAL, AMBER, SLATE = (
+    "#2E5BFF",
+    "#7B5CFF",
+    "#FF4D8D",
+    "#00B8A9",
+    "#FFB020",
+    "#8A94A6",
+)
+PALETTE = (BLUE, VIOLET, PINK, TEAL, AMBER, SLATE)
+KIND_COLORS = {ORDINARY: SLATE, CLOSURE: PINK}
 STRATEGY_COLORS = {
-    LUMP_RANDOM: "#d62728",
-    strategy_label(2): "#ff7f0e",
-    strategy_label(4): "#17becf",
-    strategy_label(12): "#1f77b4",
+    LUMP_RANDOM: PINK,
+    strategy_label(2): "#A9B9FF",
+    strategy_label(4): "#7A93FF",
+    strategy_label(12): BLUE,
+    strategy_label(20): "#1C3BB8",
 }
 COMPONENT_LABELS = {
     "markup_eur": "Markup",
@@ -30,23 +40,30 @@ COMPONENT_LABELS = {
     "plan_eur": "Plan fee",
 }
 COMPONENT_COLORS = {
-    "markup_eur": "#4c78a8",
-    "over_allowance_eur": "#f58518",
-    "weekend_eur": "#e45756",
-    "fixed_eur": "#72b7b2",
-    "plan_eur": "#b279a2",
+    "markup_eur": BLUE,
+    "over_allowance_eur": VIOLET,
+    "weekend_eur": PINK,
+    "fixed_eur": AMBER,
+    "plan_eur": TEAL,
 }
 
 
+def _tint(hex_color: str, alpha: float) -> str:
+    """'#2E5BFF' -> 'rgba(46,91,255,alpha)' for soft fills."""
+    r, g, b = (int(hex_color[i : i + 2], 16) for i in (1, 3, 5))
+    return f"rgba({r},{g},{b},{alpha})"
+
+
 def _style(fig: go.Figure, title: str, *, height: int = 380) -> go.Figure:
-    """House style. An empty title leaves the heading to the page (it wraps on phones)."""
+    """House style: no chrome, soft grid, rounded bars, white hover cards and smooth
+    transitions when the data change. An empty title leaves the heading to the page."""
     if title:
         fig.update_layout(
             title={
                 "text": title,
                 "x": 0,
                 "xanchor": "left",
-                "font": {"size": 18, "color": TEXT, "weight": 600},
+                "font": {"size": 18, "color": TEXT, "weight": 700},
             }
         )
     fig.update_layout(
@@ -55,13 +72,21 @@ def _style(fig: go.Figure, title: str, *, height: int = 380) -> go.Figure:
         paper_bgcolor="white",
         height=height,
         margin={"l": 10, "r": 50, "t": 70 if title else 10, "b": 40},
-        legend={"orientation": "h", "y": -0.18, "x": 0},
+        legend={"orientation": "h", "y": -0.18, "x": 0, "font": {"color": MUTED}},
+        barcornerradius=8,
+        bargap=0.35,
+        hoverlabel={
+            "bgcolor": "white",
+            "bordercolor": "#E6E8EC",
+            "font": {"family": FONT, "color": TEXT, "size": 13},
+        },
+        transition={"duration": 450, "easing": "cubic-in-out"},
     )
     axis = {
         "gridcolor": GRID,
         "zeroline": False,
         "automargin": True,
-        "linecolor": GRID,
+        "showline": False,
         "tickfont": {"color": MUTED},
         "title_font": {"color": MUTED},
     }
@@ -135,7 +160,7 @@ def closure_ecdf(returns: pd.DataFrame, quote: str, title: str) -> go.Figure:
             y=exceed,
             mode="lines",
             name=kind.capitalize(),
-            line={"color": KIND_COLORS[kind], "width": 2.5},
+            line={"color": KIND_COLORS[kind], "width": 3},
         )
     fig.update_xaxes(title=f"Move in EUR/{quote} larger than, %", ticksuffix="%")
     fig.update_yaxes(title="Share of moves", type="log", tickformat=".1%")
@@ -148,13 +173,13 @@ def splitting_fan(summary: pd.DataFrame, title: str) -> go.Figure:
     by = summary.set_index("strategy").loc[order]
     fig = go.Figure()
     for strategy, row in by.iterrows():
-        color = STRATEGY_COLORS.get(str(strategy), "#7f7f7f")
+        color = STRATEGY_COLORS.get(str(strategy), SLATE)
         name = str(strategy)
         fig.add_scatter(
             x=[row["p5_pct"], row["p95_pct"]],
             y=[name, name],
             mode="lines",
-            line={"color": color, "width": 2},
+            line={"color": _tint(color, 0.55), "width": 3},
             showlegend=False,
             hoverinfo="skip",
         )
@@ -162,7 +187,7 @@ def splitting_fan(summary: pd.DataFrame, title: str) -> go.Figure:
             x=[row["p25_pct"], row["p75_pct"]],
             y=[name, name],
             mode="lines",
-            line={"color": color, "width": 14},
+            line={"color": color, "width": 18},
             showlegend=False,
             hovertemplate=f"{name}<br>25–75%: %{{x:.2f}}%<extra></extra>",
         )
@@ -170,14 +195,14 @@ def splitting_fan(summary: pd.DataFrame, title: str) -> go.Figure:
             x=[row["p50_pct"]],
             y=[name],
             mode="markers",
-            marker={"color": "white", "size": 9, "line": {"color": color, "width": 2}},
+            marker={"color": "white", "size": 11, "line": {"color": color, "width": 3}},
             showlegend=False,
             hovertemplate=(
                 f"{name}<br>median %{{x:.2f}}%<br>5th pct {row['p5_pct']:.2f}%"
                 f"<br>worst {row['worst_pct']:.2f}%<extra></extra>"
             ),
         )
-    fig.add_vline(x=0, line={"color": "#6b7280", "dash": "dot"})
+    fig.add_vline(x=0, line={"color": MUTED, "dash": "dot"})
     fig.update_xaxes(title="Currency received vs converting everything today, %", ticksuffix="%")
     fig.update_yaxes(autorange="reversed")
     return _style(fig, title, height=140 + 55 * len(order))
@@ -187,16 +212,17 @@ def forecast_ratio_bar(results: pd.DataFrame, title: str) -> go.Figure:
     """RMSE relative to the random walk per model and horizon (1.0 = no better)."""
     fig = go.Figure()
     challengers = results[results["model"] != "Random walk"]
-    for h, grp in challengers.groupby("horizon_days"):
+    for i, (h, grp) in enumerate(challengers.groupby("horizon_days")):
         fig.add_bar(
             x=grp["model"],
             y=grp["rmse_vs_rw"],
             name=f"{h}-day horizon",
+            marker_color=PALETTE[i % len(PALETTE)],
             hovertemplate="%{x}: %{y:.3f}× RW RMSE<extra></extra>",
         )
     fig.add_hline(
         y=1.0,
-        line={"color": "#111827", "dash": "dash"},
+        line={"color": TEXT, "dash": "dot", "width": 1.5},
         annotation_text="Tomorrow = today (random walk)",
         annotation_position="top left",
     )
@@ -222,13 +248,15 @@ def fee_sweep_line(
         y=[float(p.total_eur) for p in points],
         mode="lines",
         line={"color": color, "width": 3},
+        fill="tozeroy",
+        fillcolor=_tint(color, 0.12),
         name="Annual cost",
         hovertemplate=f"{field_label} %{{x:.2f}} → €%{{y:,.0f}}<extra></extra>",
     )
     if reference_eur is not None:
         fig.add_hline(
             y=reference_eur,
-            line={"color": "#6b7280", "dash": "dash"},
+            line={"color": MUTED, "dash": "dot", "width": 1.5},
             annotation_text=reference_label,
             annotation_position="top left",
         )

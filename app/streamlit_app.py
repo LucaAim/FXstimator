@@ -58,15 +58,9 @@ SPLIT_AMOUNT_EUR = 50_000
 SPLIT_PARTS = 12
 WAIT_DAYS = [1, 5, 10, 20, 40, 60]
 LOOKBACK_DAYS = [5, 10, 20, 60, 120]
-TABS = ["Cost", "Split a payment", "Weekends", "Timing"]
+TABS = ["Cost", "Splitting", "Weekends", "Timing"]
 CHART_CONFIG = {"displayModeBar": False, "responsive": True}
-CSS = """
-<style>
-.fx-num {font-size:2rem; font-weight:700; line-height:1.15; color:#111111; margin:0.25rem 0 0;}
-.fx-label {color:#4B5563; font-size:0.9rem; margin-bottom:0.25rem;}
-@media (max-width: 640px) { h1 {font-size: 2rem !important;} }
-</style>
-"""
+CSS = (ROOT / "app" / "style.css").read_text(encoding="utf-8")
 
 
 @st.cache_data(show_spinner="Loading exchange rates…")
@@ -123,9 +117,9 @@ def status_badge(provider: Provider, adjusted: set[str]) -> str:
     return ":green-badge[Sourced]" if provider.verified else ":gray-badge[Unverified]"
 
 
-def answer(verdict: Verdict) -> None:
+def answer(verdict: Verdict, key: str) -> None:
     """The plain answer, first thing in each tab. One column, so it reads well on a phone."""
-    with st.container(border=True):
+    with st.container(border=True, key=f"answer_{key}"):
         st.markdown(f"#### {verdict.headline}")
         st.markdown(
             f'<div class="fx-num">{verdict.key_number}</div>'
@@ -210,7 +204,7 @@ def cost_view(
         labels[MIX_KEY] = mix.name
         badges.append(f"{mix.name} :violet-badge[{describe_mix(mix, labels)}]")
     volume = sum((c.amount_eur for c in convs), Decimal(0))
-    answer(insights.cost_verdict(costs, labels, volume))
+    answer(insights.cost_verdict(costs, labels, volume), "cost")
     st.markdown(" · ".join(badges))
     chart(f"Where the money goes ({year})", charts.cost_breakdown_bar(costs, labels, ""))
     ranked = sorted(providers, key=lambda k: costs[k].total_eur)
@@ -287,7 +281,7 @@ def split_view(wide: pd.DataFrame) -> None:
         index=options.index(SPLIT_PARTS) if SPLIT_PARTS in options else len(options) - 1,
     )
     summary = cached_split(wide[quote].dropna(), tuple(options), window)
-    answer(insights.split_verdict(summary, n, float(amount)))
+    answer(insights.split_verdict(summary, n, float(amount)), "split")
     chart(f"EUR/{quote}: more parts, narrower range of results", charts.splitting_fan(summary, ""))
     with st.expander("How to read this"):
         st.markdown(
@@ -304,7 +298,10 @@ def weekend_view(wide: pd.DataFrame, providers: dict[str, Provider]) -> None:
     quote = st.columns(2)[0].selectbox("Currency", list(wide.columns), key="wk.quote")
     rates = wide[quote].dropna()
     surcharge, who = weekend_surcharge(providers)
-    answer(insights.weekend_verdict(rates, SETTINGS.large_move_thresholds[0], surcharge, who))
+    answer(
+        insights.weekend_verdict(rates, SETTINGS.large_move_thresholds[0], surcharge, who),
+        "weekend",
+    )
     stats = closures.closure_stats(rates, SETTINGS.large_move_thresholds)
     chart(
         f"EUR/{quote}: share of moves larger than x",
@@ -344,7 +341,7 @@ def forecast_view(wide: pd.DataFrame) -> None:
         help="The momentum rule bets the rate keeps moving the way it moved over this period.",
     )
     results = cached_forecast(wide[quote].dropna(), (horizon,), lookback)
-    answer(insights.forecast_verdict(results, amount_eur=float(amount)))
+    answer(insights.forecast_verdict(results, amount_eur=float(amount)), "timing")
     chart(
         f"EUR/{quote}: prediction error (above the line = worse than 'no change')",
         charts.forecast_ratio_bar(results, ""),
@@ -386,7 +383,7 @@ def footer(providers: dict[str, Provider], source_label: str) -> None:
 def main() -> None:
     """Page layout: a one-line why, fees, then one tab per question."""
     st.set_page_config(page_title="FX Conversion-Cost Analyser", page_icon="💶")
-    st.html(CSS)
+    st.html(f"<style>{CSS}</style>")
     panel, source_label = load_rates()
     wide = rates_wide(panel)
     defaults = load_providers(SETTINGS.config_dir)
@@ -397,11 +394,16 @@ def main() -> None:
     latest: date = wide.index.max().date()
     span = round((latest - first).days / 365.25)
 
+    st.markdown(
+        f'<span class="fx-pill">FX cost analyser · {span} years of data</span>',
+        unsafe_allow_html=True,
+    )
     st.title("What does converting euros really cost?")
     st.markdown(
-        "The fee is hidden in the exchange rate, and the rate moves every day. This page "
-        f"measures both in euros, on {span} years of official daily rates "
-        f"({first:%Y}–{latest:%Y})."
+        '<p class="fx-lead">The fee is hidden in the exchange rate, and the rate moves every '
+        f"day. This page measures both in euros, on official daily rates from {first:%Y} to "
+        f"{latest:%Y}.</p>",
+        unsafe_allow_html=True,
     )
 
     providers, adjusted, mix, warnings = current_providers(defaults)

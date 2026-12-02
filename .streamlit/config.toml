@@ -1,22 +1,28 @@
-# Clean light look: white page, near-black text, one blue accent.
+# Clean light look in a modern fintech style: white page, near-black text, one blue accent,
+# a bold geometric heading font, soft grey surfaces and pill-shaped controls.
 # Applies locally and on Streamlit Community Cloud; users' dark mode is not used.
 
 [theme]
 base = "light"
-primaryColor = "#0B5FFF"
+primaryColor = "#2E5BFF"
 backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F4F5F7"
-textColor = "#111111"
-linkColor = "#0B5FFF"
+secondaryBackgroundColor = "#F2F3F5"
+textColor = "#191C1F"
+linkColor = "#2E5BFF"
+blueColor = "#2E5BFF"
+violetColor = "#7B5CFF"
 font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, sans-serif"
-headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, sans-serif"
-baseRadius = "12px"
-borderColor = "#E3E5E8"
-showWidgetBorder = true
-blueColor = "#0B5FFF"
+headingFont = "Plus Jakarta Sans:https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap, Inter, sans-serif"
+headingFontWeights = [800, 800, 700, 700, 600, 600]
+headingFontSizes = ["2.9rem", "2rem", "1.5rem", "1.2rem", "1rem", "0.9rem"]
+baseRadius = "16px"
+buttonRadius = "full"
+borderColor = "#ECEEF1"
+showWidgetBorder = false
+chartCategoricalColors = ["#2E5BFF", "#7B5CFF", "#FF4D8D", "#00B8A9", "#FFB020", "#8A94A6"]
 
 [theme.sidebar]
 backgroundColor = "#F7F8FA"
 secondaryBackgroundColor = "#FFFFFF"
-textColor = "#111111"
-borderColor = "#E3E5E8"
+textColor = "#191C1F"
+borderColor = "#ECEEF1"

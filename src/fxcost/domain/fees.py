@@ -143,7 +143,7 @@ def custom_provider(
     name: str,
     base: Provider | None = None,
     fees: FeeSchedule | None = None,
-    color: str = "#9467bd",
+    color: str = "#00B8A9",
 ) -> Provider:
     """A user-defined provider starting from zeros, a copy of a default, or given fees."""
     label = name.strip() or "My bank"

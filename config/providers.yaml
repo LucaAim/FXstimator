@@ -8,7 +8,7 @@
 
 bank_card:
   label: Bank card
-  color: "#8c564b"
+  color: "#FF7A45"
   verified: false
   source_url: null
   accessed_on: null
@@ -25,7 +25,7 @@ bank_card:
 
 fintech_standard:
   label: Fintech Standard
-  color: "#1f77b4"
+  color: "#2E5BFF"
   verified: true
   provider: Revolut (Standard plan, Italy)
   source_url: https://www.revolut.com/en-IT/legal/standard-fees/
@@ -44,7 +44,7 @@ fintech_standard:
 
 fintech_premium:
   label: Fintech Premium
-  color: "#2ca02c"
+  color: "#7B5CFF"
   verified: true
   provider: Revolut (Premium plan, Italy)
   source_url: https://www.revolut.com/en-IT/legal/premium-fees/
