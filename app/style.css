@@ -3,11 +3,6 @@
 /* ---------- Type ---------- */
 h1 { letter-spacing: -0.035em; line-height: 1.04 !important; }
 h2, h3, h4 { letter-spacing: -0.02em; }
-.fx-pill {
-  display: inline-block; padding: 0.3rem 0.8rem; border-radius: 999px;
-  background: #EEF2FF; color: #2E5BFF; font-weight: 600; font-size: 0.8rem;
-  letter-spacing: 0.01em; margin-bottom: 0.4rem;
-}
 .fx-lead { font-size: 1.1rem; color: #4B5563; line-height: 1.55; }
 
 /* ---------- Answer card: gradient, big number ---------- */

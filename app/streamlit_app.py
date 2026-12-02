@@ -392,12 +392,7 @@ def main() -> None:
     wide = wide[[q for q in names if q in wide.columns]]
     first: date = wide.index.min().date()
     latest: date = wide.index.max().date()
-    span = round((latest - first).days / 365.25)
 
-    st.markdown(
-        f'<span class="fx-pill">FX cost analyser · {span} years of data</span>',
-        unsafe_allow_html=True,
-    )
     st.title("What does converting euros really cost?")
     st.markdown(
         '<p class="fx-lead">The fee is hidden in the exchange rate, and the rate moves every '
