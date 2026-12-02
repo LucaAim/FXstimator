@@ -11,7 +11,9 @@
 
 Every fee is **adjustable**: start from sourced defaults and change any of them to model your own bank, a new pricing plan or a "what if". Results built on changed fees are labelled **Adjusted** and show the sourced default next to them.
 
-![Main view: annual cost of a €50k/month USD invoice with three providers](docs/img/app_cost_view.jpg)
+The app opens with what the data says in plain words, a three-step guide, and one tab per question (cost, splitting, weekends, timing), each starting with a short answer in euros.
+
+![Landing view: four findings in plain words and how to use the page](docs/img/app_overview.jpg)
 
 ## Key findings
 
@@ -71,6 +73,7 @@ data  ->  domain  ->  analytics  ->  viz  ->  app
 | `fxcost.domain` | `FeeSchedule` (frozen, validated), cost engine, overrides and diffs, break-even by bisection, URL scenarios | none: pure |
 | `fxcost.analytics` | weekend/closure risk, lump sum vs tranches, rolling-origin forecast evaluation | none: pure |
 | `fxcost.viz` | Plotly figure builders, takeaway titles, one colour per provider and strategy | none |
+| `fxcost.insights` | plain-language answers built from the results ("splitting won't raise your average, it cuts the bad tail") | none: pure |
 | `app/` | Streamlit UI: calls the above, no business logic | reads data |
 
 The fee schedule is passed into the cost engine as an argument ([ADR 0005](docs/decisions/0005-fee-schedule-as-function-argument.md)), so user edits, break-even search and property tests all use the same pure functions. Decisions are recorded in [`docs/decisions/`](docs/decisions/).

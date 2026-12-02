@@ -167,8 +167,12 @@ def _custom_panel(
 
 def render(defaults: Mapping[str, Provider]) -> EditorResult:
     """Draw the editor in the sidebar and return the user's overrides."""
-    st.sidebar.header("Fees")
-    st.sidebar.caption("Every fee is an adjustable assumption. Changes are marked Adjusted.")
+    st.sidebar.header("Your fees (optional)")
+    st.sidebar.caption(
+        "Defaults come from each provider's public fee page. Change any number to match your "
+        "own bank or plan: results then show an **Adjusted** label. Not listed? Switch on "
+        "**Add my bank** at the bottom."
+    )
     overrides: Overrides = {}
     with st.sidebar:
         for key, provider in defaults.items():

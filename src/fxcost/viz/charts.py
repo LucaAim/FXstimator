@@ -193,11 +193,11 @@ def forecast_ratio_bar(results: pd.DataFrame, title: str) -> go.Figure:
     fig.add_hline(
         y=1.0,
         line={"color": "#111827", "dash": "dash"},
-        annotation_text="Random walk",
+        annotation_text="Tomorrow = today (random walk)",
         annotation_position="top left",
     )
     low = float(min(0.98, challengers["rmse_vs_rw"].min() - 0.005)) if len(challengers) else 0.98
-    fig.update_yaxes(title="RMSE / random-walk RMSE", range=[low, None])
+    fig.update_yaxes(title="Error vs 'no change'", range=[low, None])
     fig.update_layout(barmode="group")
     return _style(fig, title)
 
