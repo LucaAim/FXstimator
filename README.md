@@ -4,7 +4,7 @@
 
 **[Live app](https://YOUR-APP.streamlit.app)** · **[Product memo](docs/memo.md)** · [Methodology](docs/methodology.md) · [Data card](docs/data_card.md)
 
-[![CI](https://github.com/YOUR-GITHUB-USERNAME/fx-conversion-cost/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR-GITHUB-USERNAME/fx-conversion-cost/actions/workflows/ci.yml)
+[![CI](https://github.com/LucaAim/FXstimator/actions/workflows/ci.yml/badge.svg)](https://github.com/LucaAim/FXstimator/actions/workflows/ci.yml)
 [![coverage](https://img.shields.io/badge/coverage-97%25-brightgreen)](#testing)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)

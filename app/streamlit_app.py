@@ -46,7 +46,7 @@ from fxcost.insights import Verdict  # noqa: E402
 from fxcost.settings import PRICE_FIELDS, Settings  # noqa: E402
 from fxcost.viz import charts  # noqa: E402
 
-REPO_URL = "https://github.com/YOUR-GITHUB-USERNAME/fx-conversion-cost"
+REPO_URL = "https://github.com/LucaAim/FXstimator"
 SETTINGS = Settings(
     data_dir=ROOT / "data",
     config_dir=ROOT / "config",
