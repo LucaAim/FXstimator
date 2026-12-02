@@ -1,0 +1,21 @@
+{
+  "random_seed": 20261202,
+  "cost_year": 2025,
+  "data_first": "1999-01-04",
+  "data_last": "2026-12-01",
+  "quotes": [
+    "CHF",
+    "GBP",
+    "JPY",
+    "USD"
+  ],
+  "adjusted_fields": [],
+  "sentences": {
+    "closures_CHF": "EUR/CHF: 1.5% of closures (weekends and holidays) saw a move above 1%; average closure move is 1.0x an ordinary day's.",
+    "closures_GBP": "EUR/GBP: 4.2% of closures (weekends and holidays) saw a move above 1%; average closure move is 1.0x an ordinary day's.",
+    "closures_JPY": "EUR/JPY: 13.7% of closures (weekends and holidays) saw a move above 1%; average closure move is 1.1x an ordinary day's.",
+    "closures_USD": "EUR/USD: 10.4% of closures (weekends and holidays) saw a move above 1%; average closure move is 1.1x an ordinary day's.",
+    "splitting": "Splitting \u20ac50,000 into 12 tranches moves the average outcome by +0.00 pp, while the bad case (5th percentile) goes from -2.80% (\u20ac-1,398) with one conversion on an unknown day to -2.30% (\u20ac-1,151).",
+    "forecastability": "No model beats 'tomorrow's rate equals today's' with statistical significance. Nobody here can time the rate, so spreading the conversion is the safer lever."
+  }
+}
