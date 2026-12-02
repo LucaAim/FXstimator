@@ -1,0 +1,274 @@
+[
+  {
+    "path": "raw/bdi/CHF/2019__20261202T093042356621Z.json",
+    "source": "bdi",
+    "quote": "CHF",
+    "chunk": "2019",
+    "url": "https://tassidicambio.bancaditalia.it/terzevalute-wf-web/rest/v1.0/dailyTimeSeries",
+    "params": {
+      "startDate": "2019-01-01",
+      "endDate": "2019-12-31",
+      "baseCurrencyIsoCode": "CHF",
+      "currencyIsoCode": "EUR",
+      "lang": "en"
+    },
+    "retrieved_at": "2026-12-02T09:30:42.356621Z",
+    "sha256": "8d44ea8a613dd7bf072d3ab461ad4e3cc1a3a42ff4cf4e36dccf7a10141c140f",
+    "n_rows": 255,
+    "complete": true
+  },
+  {
+    "path": "raw/bdi/CHF/2020__20261202T093042621115Z.json",
+    "source": "bdi",
+    "quote": "CHF",
+    "chunk": "2020",
+    "url": "https://tassidicambio.bancaditalia.it/terzevalute-wf-web/rest/v1.0/dailyTimeSeries",
+    "params": {
+      "startDate": "2020-01-01",
+      "endDate": "2020-12-31",
+      "baseCurrencyIsoCode": "CHF",
+      "currencyIsoCode": "EUR",
+      "lang": "en"
+    },
+    "retrieved_at": "2026-12-02T09:30:42.621115Z",
+    "sha256": "a6781a57f01703dcab0c2456aefa1b99cd43ec99f43d497a71464402a24d5006",
+    "n_rows": 257,
+    "complete": true
+  },
+  {
+    "path": "raw/bdi/GBP/2019__20261202T093041824738Z.json",
+    "source": "bdi",
+    "quote": "GBP",
+    "chunk": "2019",
+    "url": "https://tassidicambio.bancaditalia.it/terzevalute-wf-web/rest/v1.0/dailyTimeSeries",
+    "params": {
+      "startDate": "2019-01-01",
+      "endDate": "2019-12-31",
+      "baseCurrencyIsoCode": "GBP",
+      "currencyIsoCode": "EUR",
+      "lang": "en"
+    },
+    "retrieved_at": "2026-12-02T09:30:41.824738Z",
+    "sha256": "85214908bcc613be86241ca439b2b4903b186270803c22d723e4db9c894b14aa",
+    "n_rows": 255,
+    "complete": true
+  },
+  {
+    "path": "raw/bdi/GBP/2020__20261202T093042091883Z.json",
+    "source": "bdi",
+    "quote": "GBP",
+    "chunk": "2020",
+    "url": "https://tassidicambio.bancaditalia.it/terzevalute-wf-web/rest/v1.0/dailyTimeSeries",
+    "params": {
+      "startDate": "2020-01-01",
+      "endDate": "2020-12-31",
+      "baseCurrencyIsoCode": "GBP",
+      "currencyIsoCode": "EUR",
+      "lang": "en"
+    },
+    "retrieved_at": "2026-12-02T09:30:42.091883Z",
+    "sha256": "78b078bb509612b3587969f963580c0bac0657f2f1bc7eed5f4fb5d0e9474e1b",
+    "n_rows": 257,
+    "complete": true
+  },
+  {
+    "path": "raw/bdi/JPY/2019__20261202T093042874832Z.json",
+    "source": "bdi",
+    "quote": "JPY",
+    "chunk": "2019",
+    "url": "https://tassidicambio.bancaditalia.it/terzevalute-wf-web/rest/v1.0/dailyTimeSeries",
+    "params": {
+      "startDate": "2019-01-01",
+      "endDate": "2019-12-31",
+      "baseCurrencyIsoCode": "JPY",
+      "currencyIsoCode": "EUR",
+      "lang": "en"
+    },
+    "retrieved_at": "2026-12-02T09:30:42.874832Z",
+    "sha256": "c6960505ef7b0fc08b5919e6cf30250d7a0957cfcb9503eeb0353b01658cf465",
+    "n_rows": 255,
+    "complete": true
+  },
+  {
+    "path": "raw/bdi/JPY/2020__20261202T093043140950Z.json",
+    "source": "bdi",
+    "quote": "JPY",
+    "chunk": "2020",
+    "url": "https://tassidicambio.bancaditalia.it/terzevalute-wf-web/rest/v1.0/dailyTimeSeries",
+    "params": {
+      "startDate": "2020-01-01",
+      "endDate": "2020-12-31",
+      "baseCurrencyIsoCode": "JPY",
+      "currencyIsoCode": "EUR",
+      "lang": "en"
+    },
+    "retrieved_at": "2026-12-02T09:30:43.140950Z",
+    "sha256": "84230a60573d4f9f8a56065af0eb292a6ef19f515b2637fb571e83d39041e6b5",
+    "n_rows": 257,
+    "complete": true
+  },
+  {
+    "path": "raw/bdi/USD/2019__20261202T093041238423Z.json",
+    "source": "bdi",
+    "quote": "USD",
+    "chunk": "2019",
+    "url": "https://tassidicambio.bancaditalia.it/terzevalute-wf-web/rest/v1.0/dailyTimeSeries",
+    "params": {
+      "startDate": "2019-01-01",
+      "endDate": "2019-12-31",
+      "baseCurrencyIsoCode": "USD",
+      "currencyIsoCode": "EUR",
+      "lang": "en"
+    },
+    "retrieved_at": "2026-12-02T09:30:41.238423Z",
+    "sha256": "e03461fbcec437bff5980a056e4ccae8ba4b79ffdb0045eb5731ee54f0455933",
+    "n_rows": 255,
+    "complete": true
+  },
+  {
+    "path": "raw/bdi/USD/2020__20261202T093041560385Z.json",
+    "source": "bdi",
+    "quote": "USD",
+    "chunk": "2020",
+    "url": "https://tassidicambio.bancaditalia.it/terzevalute-wf-web/rest/v1.0/dailyTimeSeries",
+    "params": {
+      "startDate": "2020-01-01",
+      "endDate": "2020-12-31",
+      "baseCurrencyIsoCode": "USD",
+      "currencyIsoCode": "EUR",
+      "lang": "en"
+    },
+    "retrieved_at": "2026-12-02T09:30:41.560385Z",
+    "sha256": "07e81c80563bf3902d5461c3bf07f9644e8c243a1cd7ca2957a25f184dd06a39",
+    "n_rows": 257,
+    "complete": true
+  },
+  {
+    "path": "raw/ecb/CHF/2019__20261202T093201491126Z.csv",
+    "source": "ecb",
+    "quote": "CHF",
+    "chunk": "2019",
+    "url": "https://data-api.ecb.europa.eu/service/data/EXR/D.CHF.EUR.SP00.A",
+    "params": {
+      "format": "csvdata",
+      "startPeriod": "2019-01-01",
+      "endPeriod": "2019-12-31"
+    },
+    "retrieved_at": "2026-12-02T09:32:01.491126Z",
+    "sha256": "21b06fd50eff57e46110e20c12bcfd1d078f4d952c98997ee604da1d2b25cf8d",
+    "n_rows": 255,
+    "complete": true
+  },
+  {
+    "path": "raw/ecb/CHF/2020__20261202T093218014974Z.csv",
+    "source": "ecb",
+    "quote": "CHF",
+    "chunk": "2020",
+    "url": "https://data-api.ecb.europa.eu/service/data/EXR/D.CHF.EUR.SP00.A",
+    "params": {
+      "format": "csvdata",
+      "startPeriod": "2020-01-01",
+      "endPeriod": "2020-12-31"
+    },
+    "retrieved_at": "2026-12-02T09:32:18.014974Z",
+    "sha256": "c16bb49acce73470c25f97c4b8c7a8b9f468448a93214c4c602fe5f4adfc7c48",
+    "n_rows": 257,
+    "complete": true
+  },
+  {
+    "path": "raw/ecb/GBP/2019__20261202T093150581823Z.csv",
+    "source": "ecb",
+    "quote": "GBP",
+    "chunk": "2019",
+    "url": "https://data-api.ecb.europa.eu/service/data/EXR/D.GBP.EUR.SP00.A",
+    "params": {
+      "format": "csvdata",
+      "startPeriod": "2019-01-01",
+      "endPeriod": "2019-12-31"
+    },
+    "retrieved_at": "2026-12-02T09:31:50.581823Z",
+    "sha256": "2ebb88da98af543934f939888b4e12c56297be5c1178c27d07435c3842f74d60",
+    "n_rows": 255,
+    "complete": true
+  },
+  {
+    "path": "raw/ecb/GBP/2020__20261202T093153824219Z.csv",
+    "source": "ecb",
+    "quote": "GBP",
+    "chunk": "2020",
+    "url": "https://data-api.ecb.europa.eu/service/data/EXR/D.GBP.EUR.SP00.A",
+    "params": {
+      "format": "csvdata",
+      "startPeriod": "2020-01-01",
+      "endPeriod": "2020-12-31"
+    },
+    "retrieved_at": "2026-12-02T09:31:53.824219Z",
+    "sha256": "1e4b3cae8432dce4004555978a3812dc7646f98db9c4eca0eee3ee52bbb7a1c0",
+    "n_rows": 257,
+    "complete": true
+  },
+  {
+    "path": "raw/ecb/JPY/2019__20261202T093224004587Z.csv",
+    "source": "ecb",
+    "quote": "JPY",
+    "chunk": "2019",
+    "url": "https://data-api.ecb.europa.eu/service/data/EXR/D.JPY.EUR.SP00.A",
+    "params": {
+      "format": "csvdata",
+      "startPeriod": "2019-01-01",
+      "endPeriod": "2019-12-31"
+    },
+    "retrieved_at": "2026-12-02T09:32:24.004587Z",
+    "sha256": "24ca52d52678bf3559a9d9f3f62de7315bd9b2da55a23b05fde5f2d4ec13e86f",
+    "n_rows": 255,
+    "complete": true
+  },
+  {
+    "path": "raw/ecb/JPY/2020__20261202T093229856547Z.csv",
+    "source": "ecb",
+    "quote": "JPY",
+    "chunk": "2020",
+    "url": "https://data-api.ecb.europa.eu/service/data/EXR/D.JPY.EUR.SP00.A",
+    "params": {
+      "format": "csvdata",
+      "startPeriod": "2020-01-01",
+      "endPeriod": "2020-12-31"
+    },
+    "retrieved_at": "2026-12-02T09:32:29.856547Z",
+    "sha256": "41b44b8f8b445c8bdfbd22289215b1ff5bec449bfa512513158843e15bff4f95",
+    "n_rows": 257,
+    "complete": true
+  },
+  {
+    "path": "raw/ecb/USD/2019__20261202T093052548091Z.csv",
+    "source": "ecb",
+    "quote": "USD",
+    "chunk": "2019",
+    "url": "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A",
+    "params": {
+      "format": "csvdata",
+      "startPeriod": "2019-01-01",
+      "endPeriod": "2019-12-31"
+    },
+    "retrieved_at": "2026-12-02T09:30:52.548091Z",
+    "sha256": "d2bb77d160f439ecb082876931e52cf206442c4d3fc669edf0821f6473f9380c",
+    "n_rows": 255,
+    "complete": true
+  },
+  {
+    "path": "raw/ecb/USD/2020__20261202T093124053091Z.csv",
+    "source": "ecb",
+    "quote": "USD",
+    "chunk": "2020",
+    "url": "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A",
+    "params": {
+      "format": "csvdata",
+      "startPeriod": "2020-01-01",
+      "endPeriod": "2020-12-31"
+    },
+    "retrieved_at": "2026-12-02T09:31:24.053091Z",
+    "sha256": "b205a26e8ad6994aff16aa40f18f728df25c4395b24be24f3b0150a230c60b9b",
+    "n_rows": 257,
+    "complete": true
+  }
+]
