@@ -1,0 +1,81 @@
+[project]
+name = "fxcost"
+version = "1.0.0"
+description = "What converting euros really costs: provider fees, weekend risk, timing and splitting, on 25+ years of official reference rates."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Luca Aimo" }]
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=1.1",
+    "httpx>=0.27",
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "pandera>=0.22",
+    "plotly>=5.24",
+    "pyarrow>=17",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "pyyaml>=6.0",
+    "streamlit>=1.40",
+    "tenacity>=9.0",
+    "typer>=0.12",
+]
+
+[project.scripts]
+fxcost = "fxcost.cli:app"
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.115",
+    "mypy>=1.13",
+    "pandas-stubs>=2.2",
+    "pre-commit>=4.0",
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "ruff>=0.8",
+    "types-pyyaml>=6.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fxcost"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "PTH", "C4", "PL"]
+ignore = ["PLR0913", "PLR0917", "PLR2004", "RUF001"]  # × and – are deliberate typography in UI text
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004", "PLC0415"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["pandera.*", "plotly.*", "duckdb.*", "pyarrow.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.coverage.run]
+source = ["fxcost"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_covered = true
+exclude_lines = ["pragma: no cover", "if __name__ == .__main__.:", "raise NotImplementedError"]

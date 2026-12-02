@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.jpg binary
+*.parquet binary
+# Raw fixtures are hashed in their manifest: never convert line endings.
+tests/fixtures/** -text
+app/data/** -text
