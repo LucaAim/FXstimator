@@ -395,12 +395,6 @@ def main() -> None:
     span = round((latest - first).days / 365.25)
 
     st.markdown(
-        '<div class="fx-notice" role="note"><strong>Not financial advice.</strong> '
-        "Estimates from official reference rates and public fee pages. Check your "
-        "provider's actual rates and fees before you convert.</div>",
-        unsafe_allow_html=True,
-    )
-    st.markdown(
         f'<span class="fx-pill">FX cost analyser · {span} years of data</span>',
         unsafe_allow_html=True,
     )
@@ -408,7 +402,8 @@ def main() -> None:
     st.markdown(
         '<p class="fx-lead">The fee is hidden in the exchange rate, and the rate moves every '
         f"day. This page measures both in euros, on official daily rates from {first:%Y} to "
-        f"{latest:%Y}.</p>",
+        f"{latest:%Y}. Not financial advice. Estimates from official reference rates and "
+        "public fee pages. Check your provider's actual rates and fees before you convert.</p>",
         unsafe_allow_html=True,
     )
 
