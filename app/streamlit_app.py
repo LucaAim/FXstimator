@@ -54,6 +54,8 @@ CUSTOM_PERSONA = "custom"
 REFERENCE_QUOTE = "USD"
 SPLIT_AMOUNT_EUR = 50_000
 SPLIT_PARTS = 12
+WAIT_DAYS = [1, 5, 10, 20, 40, 60]
+LOOKBACK_DAYS = [5, 10, 20, 60, 120]
 TABS = [
     "What will it cost me?",
     "Should I split a big payment?",
@@ -88,12 +90,13 @@ def cached_split(rates: pd.Series, tranches: tuple[int, ...], window: int) -> pd
 
 
 @st.cache_data
-def cached_forecast(rates: pd.Series) -> pd.DataFrame:
+def cached_forecast(
+    rates: pd.Series,
+    horizons: tuple[int, ...] = SETTINGS.forecast_horizons,
+    lookback: int = SETTINGS.momentum_lookback_days,
+) -> pd.DataFrame:
     """Forecast evaluation (cached)."""
-    s = SETTINGS
-    return forecastability.evaluate(
-        rates, s.forecast_horizons, s.forecast_min_train, s.momentum_lookback_days
-    )
+    return forecastability.evaluate(rates, horizons, SETTINGS.forecast_min_train, lookback)
 
 
 def current_providers(
@@ -386,10 +389,26 @@ def weekend_view(wide: pd.DataFrame, providers: dict[str, Provider]) -> None:
 
 
 def forecast_view(wide: pd.DataFrame) -> None:
-    """Can you time the market?"""
-    quote = st.columns([1, 3])[0].selectbox("Currency", list(wide.columns), key="fc.quote")
-    results = cached_forecast(wide[quote].dropna())
-    answer(insights.forecast_verdict(results))
+    """Can you time the market? Inputs: how long you'd wait and how the trend rule looks back."""
+    c1, c2, c3, c4 = st.columns(4)
+    quote = c1.selectbox("Currency", list(wide.columns), key="fc.quote")
+    amount = c2.number_input(
+        "Amount (€)", min_value=100, max_value=10_000_000, value=10_000, step=1_000, key="fc.amt"
+    )
+    horizon = c3.select_slider(
+        "Wait (business days)",
+        options=WAIT_DAYS,
+        value=20,
+        help="About 20 business days is one month.",
+    )
+    lookback = c4.select_slider(
+        "Trend rule looks back (days)",
+        options=LOOKBACK_DAYS,
+        value=SETTINGS.momentum_lookback_days,
+        help="The momentum rule bets the rate keeps moving the way it moved over this period.",
+    )
+    results = cached_forecast(wide[quote].dropna(), (horizon,), lookback)
+    answer(insights.forecast_verdict(results, amount_eur=float(amount)))
     st.plotly_chart(
         charts.forecast_ratio_bar(results, f"EUR/{quote}: above the line = worse than 'no change'"),
         width="stretch",
@@ -397,9 +416,11 @@ def forecast_view(wide: pd.DataFrame) -> None:
     )
     with st.expander("How it's tested"):
         st.markdown(
-            "**AR(1)** uses yesterday's move, **Momentum** the last 20 days' trend; both are "
-            "compared with 'tomorrow = today' using only data known on each day. A "
-            "Diebold–Mariano test checks whether a difference is real."
+            f"On every business day in the data, each rule predicts the rate {horizon} days "
+            "ahead using only what was known that day. **AR(1)** extrapolates yesterday's move; "
+            f"**Momentum** follows the last {lookback} days' trend; both are compared with "
+            "'no change'. The typical swing is how far the rate usually ended up from the day's "
+            "rate (root-mean-square). A Diebold–Mariano test checks whether a difference is real."
         )
         cols = ["horizon_days", "model", "rmse_pct", "rmse_vs_rw", "dm_stat", "dm_pvalue"]
         st.dataframe(results[cols].round(4), hide_index=True)

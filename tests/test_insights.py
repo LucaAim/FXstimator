@@ -121,3 +121,13 @@ def test_forecast_verdict() -> None:
     assert "only slightly" in lucky.headline
     assert lucky.key_number == "1 of 2"
     assert "5% more accurate" in lucky.detail
+
+
+def test_forecast_verdict_in_euros() -> None:
+    frame = results(1.39, 0.001)
+    frame["rmse_pct"] = [0.5, 2.5, 0.5, 3.5]
+    v = forecast_verdict(frame, amount_eur=10_000)
+    assert v.key_number == "±€250"
+    assert v.key_label == "typical swing while you wait 20 days"
+    assert "about 2.5% away from today's, up or down: ±€250 on €10,000" in v.detail
+    assert "39% less accurate" in v.detail

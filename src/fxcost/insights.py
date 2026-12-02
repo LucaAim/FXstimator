@@ -199,32 +199,55 @@ def weekend_verdict(
     )
 
 
-def forecast_verdict(results: pd.DataFrame, alpha: float = 0.05) -> Verdict:
-    """Can anyone predict the rate? Plain version of the Diebold-Mariano results."""
+def forecast_verdict(
+    results: pd.DataFrame, alpha: float = 0.05, amount_eur: float | None = None
+) -> Verdict:
+    """Can anyone predict the rate? Plain version of the Diebold-Mariano results.
+
+    With `amount_eur`, the key number becomes the typical swing in euros over the longest
+    horizon tested: the random walk's RMSE, i.e. how far the rate usually ends up from today's.
+    """
     challengers = results[results["model"] != forecastability.RANDOM_WALK]
     winners = forecastability.beats_random_walk(results, alpha)
     tested = len(challengers)
-    momentum = challengers[challengers["model"] == forecastability.MOMENTUM]
+    horizon = int(results["horizon_days"].max())
+    momentum = _rows(
+        challengers[challengers["model"] == forecastability.MOMENTUM],
+        "horizon_days",
+        ("rmse_vs_rw",),
+    )
     trend = ""
-    if not momentum.empty:
-        row = _rows(momentum, "horizon_days", ("rmse_vs_rw",))
-        horizon = max(row)
-        change = (row[horizon]["rmse_vs_rw"] - 1) * 100
+    if horizon in momentum:
+        change = (momentum[horizon]["rmse_vs_rw"] - 1) * 100
         word = "less" if change > 0 else "more"
         trend = f" Following the trend was {abs(change):.0f}% {word} accurate over {horizon} days."
     if winners.empty:
+        headline = "Nobody can predict the rate, so don't wait for a 'good day'."
+        detail = (
+            "Two common prediction rules did no better than assuming tomorrow's rate "
+            f"equals today's.{trend}"
+        )
+    else:
+        headline = "One rule beat 'no change' here, but only slightly."
+        detail = forecastability.conclusion(results, alpha) + trend
+    is_walk = results["model"] == forecastability.RANDOM_WALK
+    walk = _rows(results[is_walk], "horizon_days", ("rmse_pct",)) if amount_eur is not None else {}
+    if amount_eur is None or horizon not in walk:
         return Verdict(
-            headline="Nobody can predict the rate, so don't wait for a 'good day'.",
-            detail=(
-                "Two common prediction rules did no better than assuming tomorrow's rate "
-                f"equals today's.{trend}"
-            ),
-            key_number=f"0 of {tested}",
+            headline=headline,
+            detail=detail,
+            key_number=f"{len(winners)} of {tested}",
             key_label="prediction tests beat 'no change'",
         )
+    swing = walk[horizon]["rmse_pct"]
+    money = amount_eur * swing / 100
+    detail = (
+        f"Waiting {horizon} business days, the rate typically ends up about {swing:.1f}% "
+        f"away from today's, up or down: ±{eur(money)} on {eur(amount_eur)}. " + detail
+    )
     return Verdict(
-        headline="One rule beat 'no change' here, but only slightly.",
-        detail=forecastability.conclusion(results, alpha) + trend,
-        key_number=f"{len(winners)} of {tested}",
-        key_label="prediction tests beat 'no change'",
+        headline=headline,
+        detail=detail,
+        key_number=f"±{eur(money)}",
+        key_label=f"typical swing while you wait {horizon} days",
     )
