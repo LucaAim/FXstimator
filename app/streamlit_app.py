@@ -99,10 +99,12 @@ def cached_forecast(
 def current_providers(
     defaults: dict[str, Provider],
 ) -> tuple[dict[str, Provider], set[str], list[str]]:
-    """Apply sidebar edits, add the custom provider, sync the URL. Returns warnings too."""
+    """Apply fee edits, add the custom provider, sync the URL. Returns warnings too."""
     scenario = from_query(st.query_params.to_dict(), defaults)
     fee_editor.initialise(defaults, scenario)
-    edited = fee_editor.render(defaults)
+    adjusted_now = bool(scenario.overrides) or scenario.custom_name is not None
+    with st.expander("**Fees** · sourced defaults, editable", expanded=adjusted_now):
+        edited = fee_editor.render(defaults)
     providers = apply_overrides(defaults, edited.overrides)
     changes = diff(defaults, providers)
     custom = None
@@ -159,10 +161,10 @@ def weekend_surcharge(providers: dict[str, Provider]) -> tuple[float | None, str
 
 def persona_picker(personas: dict[str, Persona], quotes: list[str]) -> Persona:
     """Persona select, or a custom monthly amount."""
-    keys = [*personas, CUSTOM_PERSONA]
+    keys = [CUSTOM_PERSONA, *personas]
     c1, c2, c3 = st.columns([2, 1, 1])
     choice = c1.radio(
-        "You are",
+        "Your situation (or start from an example)",
         keys,
         horizontal=True,
         format_func=lambda k: "Custom" if k == CUSTOM_PERSONA else personas[k].label,
@@ -173,9 +175,10 @@ def persona_picker(personas: dict[str, Persona], quotes: list[str]) -> Persona:
         default = quotes.index(persona.quote) if persona.quote in quotes else 0
         quote = c2.selectbox("Currency", quotes, index=default)
         return persona.model_copy(update={"quote": quote})
+    c1.caption("One conversion a month, on the first business day.")
     quote = c2.selectbox("Currency", quotes)
     amount = c3.number_input(
-        "Per month (€)", min_value=10, max_value=1_000_000, value=1_000, step=100
+        "Amount per month (€)", min_value=10, max_value=1_000_000, value=1_000, step=100
     )
     return Persona(
         key=CUSTOM_PERSONA,
@@ -407,7 +410,7 @@ def main() -> None:
             "The link in your address bar reopens this exact scenario."
         )
 
-    st.caption("Pick a question below. Fees are editable in the sidebar.")
+    st.caption("Pick a question below.")
     tabs = st.tabs(TABS)
     with tabs[0]:
         cost_view(providers, adjusted, personas, wide)

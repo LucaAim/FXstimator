@@ -120,35 +120,29 @@ def _provider_panel(key: str, provider: Provider) -> dict[str, FeeValue]:
     )
     badge = " :orange-badge[Adjusted]" if changed else ""
     status = "" if provider.verified else " :gray-badge[Unverified]"
-    with st.expander(f"{provider.label}{badge}{status}"):
-        if provider.source_url:
-            st.caption(
-                f"Source: [{provider.provider or 'fee page'}]({provider.source_url})"
-                f" · accessed {provider.accessed_on}"
-            )
-        else:
-            st.caption(provider.source_note)
-        changes = {}
-        for field in FEE_FIELDS:
-            default = getattr(provider.fees, field)
-            value = _field_widget(key, field, default)
-            if value != default:
-                changes[field] = value
-        st.button(
-            "Reset to sourced defaults",
-            key=f"reset.{key}",
-            on_click=_reset,
-            args=(key, provider.fees),
+    st.markdown(f"**{provider.label}**{badge}{status}")
+    if provider.source_url:
+        st.caption(
+            f"[{provider.provider or 'fee page'}]({provider.source_url}),"
+            f" accessed {provider.accessed_on}"
         )
+    else:
+        st.caption(provider.source_note)
+    changes = {}
+    for field in FEE_FIELDS:
+        default = getattr(provider.fees, field)
+        value = _field_widget(key, field, default)
+        if value != default:
+            changes[field] = value
+    if changed:
+        st.button("Reset", key=f"reset.{key}", on_click=_reset, args=(key, provider.fees))
     return changes
 
 
 def _custom_panel(
     defaults: Mapping[str, Provider],
-) -> tuple[str | None, str | None, dict[str, FeeValue]]:
-    enabled = st.toggle("Add my bank", key="custom.enabled", help="Model your own provider.")
-    if not enabled:
-        return None, None, {}
+) -> tuple[str, str | None, dict[str, FeeValue]]:
+    st.markdown(":violet-badge[Custom]")
     name = st.text_input("Name", key="custom.name", value=None, placeholder="My bank") or "My bank"
     options = [ZEROS, *defaults]
     base = st.selectbox(
@@ -160,24 +154,28 @@ def _custom_panel(
     if st.session_state.get("custom.last_base") != base:
         _set_fees(CUSTOM_KEY, zero_fees() if base == ZEROS else defaults[base].fees)
         st.session_state["custom.last_base"] = base
-    with st.expander(f"{name} :violet-badge[Custom]", expanded=True):
-        fees = {field: _field_widget(CUSTOM_KEY, field, None) for field in FEE_FIELDS}
+    fees = {field: _field_widget(CUSTOM_KEY, field, None) for field in FEE_FIELDS}
     return name, None if base == ZEROS else base, fees
 
 
 def render(defaults: Mapping[str, Provider]) -> EditorResult:
-    """Draw the editor in the sidebar and return the user's overrides."""
-    st.sidebar.header("Your fees (optional)")
-    st.sidebar.caption(
+    """Draw the editor where it is called, one column per provider, and return the overrides."""
+    note, toggle, reset = st.columns([3, 2, 1], vertical_alignment="center")
+    note.caption(
         "Defaults are from public fee pages. Edit any value to match your bank; it will be "
         "marked **Adjusted**."
     )
+    enabled = toggle.toggle("Add my bank", key="custom.enabled", help="Model your own provider.")
+    reset.button("Reset all", on_click=_reset_all, args=(defaults,))
+    columns = st.columns(len(defaults) + int(enabled))
     overrides: Overrides = {}
-    with st.sidebar:
-        for key, provider in defaults.items():
+    for column, (key, provider) in zip(columns, defaults.items(), strict=False):
+        with column, st.container(border=True):
             changes = _provider_panel(key, provider)
-            if changes:
-                overrides[key] = changes
+        if changes:
+            overrides[key] = changes
+    if not enabled:
+        return EditorResult(overrides, None, None, {})
+    with columns[-1], st.container(border=True):
         name, base, custom_fees = _custom_panel(defaults)
-        st.button("Reset all to sourced defaults", on_click=_reset_all, args=(defaults,))
     return EditorResult(overrides, name, base, custom_fees)
