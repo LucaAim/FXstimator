@@ -1,0 +1,22 @@
+# Clean light look: white page, near-black text, one blue accent.
+# Applies locally and on Streamlit Community Cloud; users' dark mode is not used.
+
+[theme]
+base = "light"
+primaryColor = "#0B5FFF"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F5F7"
+textColor = "#111111"
+linkColor = "#0B5FFF"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, sans-serif"
+headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, sans-serif"
+baseRadius = "12px"
+borderColor = "#E3E5E8"
+showWidgetBorder = true
+blueColor = "#0B5FFF"
+
+[theme.sidebar]
+backgroundColor = "#F7F8FA"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#111111"
+borderColor = "#E3E5E8"

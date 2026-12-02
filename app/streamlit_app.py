@@ -178,7 +178,7 @@ def cost_view(
     )
     labels = {k: p.label for k, p in shown.items()}
     title = f"{persona.label}, {year}: {shown[cheapest].label} is cheapest"
-    st.plotly_chart(charts.cost_breakdown_bar(costs, labels, title), width="stretch")
+    st.plotly_chart(charts.cost_breakdown_bar(costs, labels, title), width="stretch", theme=None)
     if len(ranked) >= 2:
         break_even_panel(shown, ranked, convs, costs)
 
@@ -216,7 +216,7 @@ def break_even_panel(
             reference_label=shown[b].label,
             current_value=float(getattr(shown[a].fees, fee)),
         )
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(fig, width="stretch", theme=None)
 
 
 def split_view(wide: pd.DataFrame) -> None:
@@ -243,6 +243,7 @@ def split_view(wide: pd.DataFrame) -> None:
             summary, f"EUR/{quote}: splitting narrows bad outcomes by {narrowing:.2f} pp"
         ),
         width="stretch",
+        theme=None,
     )
     st.caption(
         "Outcome = foreign currency received relative to converting everything at the first day's "
@@ -267,7 +268,7 @@ def weekend_view(wide: pd.DataFrame) -> None:
         quote,
         f"EUR/{quote}: moves over closures are {ratio:.1f}x ordinary-day moves",
     )
-    st.plotly_chart(fig, width="stretch")
+    st.plotly_chart(fig, width="stretch", theme=None)
     table = stats.copy()
     for col in table.columns:
         if col.startswith(("mean", "std", "p9")):

@@ -12,7 +12,9 @@ from fxcost.domain.costs import CostBreakdown
 from fxcost.domain.sensitivity import SweepPoint
 
 FONT = "Inter, Segoe UI, Helvetica, Arial, sans-serif"
-GRID = "#e5e7eb"
+TEXT = "#111111"
+MUTED = "#6B7280"
+GRID = "#EEF0F3"
 KIND_COLORS = {ORDINARY: "#9ca3af", CLOSURE: "#d62728"}
 STRATEGY_COLORS = {
     LUMP_RANDOM: "#d62728",
@@ -38,16 +40,29 @@ COMPONENT_COLORS = {
 
 def _style(fig: go.Figure, title: str, *, height: int = 380) -> go.Figure:
     fig.update_layout(
-        title={"text": title, "x": 0, "xanchor": "left", "font": {"size": 17}},
-        font={"family": FONT, "size": 13, "color": "#111827"},
+        title={
+            "text": title,
+            "x": 0,
+            "xanchor": "left",
+            "font": {"size": 18, "color": TEXT, "weight": 600},
+        },
+        font={"family": FONT, "size": 13, "color": TEXT},
         plot_bgcolor="white",
         paper_bgcolor="white",
         height=height,
         margin={"l": 60, "r": 20, "t": 70, "b": 50},
         legend={"orientation": "h", "y": -0.18, "x": 0},
     )
-    fig.update_xaxes(gridcolor=GRID, zeroline=False)
-    fig.update_yaxes(gridcolor=GRID, zeroline=False)
+    axis = {
+        "gridcolor": GRID,
+        "zeroline": False,
+        "automargin": True,
+        "linecolor": GRID,
+        "tickfont": {"color": MUTED},
+        "title_font": {"color": MUTED},
+    }
+    fig.update_xaxes(**axis)
+    fig.update_yaxes(**axis)
     return fig
 
 
