@@ -132,3 +132,4 @@ def test_app_fresh_load_has_no_adjusted_fees(monkeypatch: pytest.MonkeyPatch) ->
     assert not any("Adjusted]" in m.value for m in at.markdown)
     assert not any("Changed" in c.value for c in at.caption)
     assert dict(at.query_params) == {}
+    assert "Not financial advice" in at.markdown[0].value

@@ -377,7 +377,7 @@ def footer(providers: dict[str, Provider], source_label: str) -> None:
             f"loaded from the {source_label}. They are a fair benchmark, not transaction "
             "rates.\n\nFee defaults:\n" + "\n".join(lines)
         )
-    st.caption(f"Not financial advice · [Code and method]({REPO_URL})")
+    st.caption(f"[Code and method]({REPO_URL})")
 
 
 def main() -> None:
@@ -394,6 +394,12 @@ def main() -> None:
     latest: date = wide.index.max().date()
     span = round((latest - first).days / 365.25)
 
+    st.markdown(
+        '<div class="fx-notice" role="note"><strong>Not financial advice.</strong> '
+        "Estimates from official reference rates and public fee pages. Check your "
+        "provider's actual rates and fees before you convert.</div>",
+        unsafe_allow_html=True,
+    )
     st.markdown(
         f'<span class="fx-pill">FX cost analyser · {span} years of data</span>',
         unsafe_allow_html=True,
