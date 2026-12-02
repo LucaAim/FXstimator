@@ -11,7 +11,7 @@
 
 Every fee is **adjustable**: start from sourced defaults and change any of them to model your own bank, a new pricing plan or a "what if". Results built on changed fees are labelled **Adjusted** and show the sourced default next to them.
 
-The app has one tab per question (cost, splitting, weekends, timing), each starting with a short answer in euros.
+The app has one tab per question (cost, splitting, weekends, timing), each starting with a short answer in euros, and works on a phone. Under **Fees** you can edit any provider, add your own bank, or compare a **mix** that sends a share of every conversion through each provider (e.g. 60% bank card, 40% fintech).
 
 ![Main view: annual cost per provider with a short answer in euros](docs/img/app_overview.jpg)
 
@@ -70,7 +70,7 @@ data  ->  domain  ->  analytics  ->  viz  ->  app
 | layer | what it does | IO |
 |---|---|---|
 | `fxcost.data` | fetch Banca d'Italia + ECB in yearly chunks, immutable raw files with a SHA-256 manifest, parse to Parquet, validate with `pandera`, reconcile the two sources | only `clients.py` touches the network |
-| `fxcost.domain` | `FeeSchedule` (frozen, validated), cost engine, overrides and diffs, break-even by bisection, URL scenarios | none: pure |
+| `fxcost.domain` | `FeeSchedule` (frozen, validated), cost engine, provider mixes, overrides and diffs, break-even by bisection, URL scenarios | none: pure |
 | `fxcost.analytics` | weekend/closure risk, lump sum vs tranches, rolling-origin forecast evaluation | none: pure |
 | `fxcost.viz` | Plotly figure builders, takeaway titles, one colour per provider and strategy | none |
 | `fxcost.insights` | plain-language answers built from the results ("splitting won't raise your average, it cuts the bad tail") | none: pure |

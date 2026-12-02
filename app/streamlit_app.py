@@ -6,6 +6,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +30,8 @@ from fxcost.domain.fees import (  # noqa: E402
     diff,
     with_fees,
 )
+from fxcost.domain.mix import MIX_KEY, Mix, mix_cost  # noqa: E402
+from fxcost.domain.mix import describe as describe_mix  # noqa: E402
 from fxcost.domain.models import (  # noqa: E402
     Conversion,
     MonthlyRule,
@@ -55,16 +58,13 @@ SPLIT_AMOUNT_EUR = 50_000
 SPLIT_PARTS = 12
 WAIT_DAYS = [1, 5, 10, 20, 40, 60]
 LOOKBACK_DAYS = [5, 10, 20, 60, 120]
-TABS = [
-    "What will it cost me?",
-    "Should I split a big payment?",
-    "Does the weekend matter?",
-    "Can I wait for a better rate?",
-]
+TABS = ["Cost", "Split a payment", "Weekends", "Timing"]
+CHART_CONFIG = {"displayModeBar": False, "responsive": True}
 CSS = """
 <style>
-.fx-num {font-size:2rem; font-weight:700; line-height:1.15; color:#111111;}
-.fx-label {color:#6B7280; font-size:0.85rem; line-height:1.35; margin-bottom:0.5rem;}
+.fx-num {font-size:2rem; font-weight:700; line-height:1.15; color:#111111; margin:0.25rem 0 0;}
+.fx-label {color:#4B5563; font-size:0.9rem; margin-bottom:0.25rem;}
+@media (max-width: 640px) { h1 {font-size: 2rem !important;} }
 </style>
 """
 
@@ -87,23 +87,19 @@ def cached_split(rates: pd.Series, tranches: tuple[int, ...], window: int) -> pd
 
 
 @st.cache_data
-def cached_forecast(
-    rates: pd.Series,
-    horizons: tuple[int, ...] = SETTINGS.forecast_horizons,
-    lookback: int = SETTINGS.momentum_lookback_days,
-) -> pd.DataFrame:
+def cached_forecast(rates: pd.Series, horizons: tuple[int, ...], lookback: int) -> pd.DataFrame:
     """Forecast evaluation (cached)."""
     return forecastability.evaluate(rates, horizons, SETTINGS.forecast_min_train, lookback)
 
 
 def current_providers(
     defaults: dict[str, Provider],
-) -> tuple[dict[str, Provider], set[str], list[str]]:
-    """Apply fee edits, add the custom provider, sync the URL. Returns warnings too."""
+) -> tuple[dict[str, Provider], set[str], Mix | None, list[str]]:
+    """Apply fee edits, add the user's own option, sync the URL. Returns warnings too."""
     scenario = from_query(st.query_params.to_dict(), defaults)
     fee_editor.initialise(defaults, scenario)
-    adjusted_now = bool(scenario.overrides) or scenario.custom_name is not None
-    with st.expander("**Fees** · sourced defaults, editable", expanded=adjusted_now):
+    changed = bool(scenario.overrides) or scenario.custom_name is not None or scenario.mix
+    with st.expander("Fees, and add your own bank or a mix", expanded=bool(changed)):
         edited = fee_editor.render(defaults)
     providers = apply_overrides(defaults, edited.overrides)
     changes = diff(defaults, providers)
@@ -114,8 +110,8 @@ def current_providers(
         )
         providers[CUSTOM_KEY] = custom
     base_fees = defaults[edited.custom_base].fees if edited.custom_base else None
-    st.query_params.from_dict(to_query(changes, custom, edited.custom_base, base_fees))
-    return providers, adjusted_providers(changes), scenario.warnings
+    st.query_params.from_dict(to_query(changes, custom, edited.custom_base, base_fees, edited.mix))
+    return providers, adjusted_providers(changes), edited.mix, scenario.warnings
 
 
 def status_badge(provider: Provider, adjusted: set[str]) -> str:
@@ -128,26 +124,28 @@ def status_badge(provider: Provider, adjusted: set[str]) -> str:
 
 
 def answer(verdict: Verdict) -> None:
-    """The plain answer, first thing in each tab."""
+    """The plain answer, first thing in each tab. One column, so it reads well on a phone."""
     with st.container(border=True):
-        text, number = st.columns([3, 1], vertical_alignment="center")
-        text.markdown(f"#### {verdict.headline}")
-        text.markdown(verdict.detail)
-        number.markdown(
+        st.markdown(f"#### {verdict.headline}")
+        st.markdown(
             f'<div class="fx-num">{verdict.key_number}</div>'
             f'<div class="fx-label">{verdict.key_label}</div>',
             unsafe_allow_html=True,
         )
+        st.markdown(verdict.detail)
 
 
-def year_of_conversions(
-    persona: Persona, wide: pd.DataFrame, year: int | None = None
-) -> tuple[list[Conversion], int]:
-    """The persona's conversions in `year` (default: latest complete year in the data)."""
+def chart(title: str, fig: go.Figure) -> None:
+    """Heading as text (it wraps on small screens), chart without the toolbar."""
+    st.markdown(f"**{title}**")
+    st.plotly_chart(fig, width="stretch", theme=None, config=CHART_CONFIG)
+
+
+def year_of_conversions(persona: Persona, wide: pd.DataFrame) -> tuple[list[Conversion], int]:
+    """The persona's conversions in the latest complete year in the data."""
     fixing_dates = {ts.date() for ts in wide[persona.quote].dropna().index}
     years = full_years(fixing_dates) or sorted({d.year for d in fixing_dates})
-    chosen = year if year in years else years[-1]
-    return persona_conversions(persona, chosen, fixing_dates), chosen
+    return persona_conversions(persona, years[-1], fixing_dates), years[-1]
 
 
 def weekend_surcharge(providers: dict[str, Provider]) -> tuple[float | None, str]:
@@ -160,25 +158,28 @@ def weekend_surcharge(providers: dict[str, Provider]) -> tuple[float | None, str
 
 
 def persona_picker(personas: dict[str, Persona], quotes: list[str]) -> Persona:
-    """Persona select, or a custom monthly amount."""
-    keys = [CUSTOM_PERSONA, *personas]
-    c1, c2, c3 = st.columns([2, 1, 1])
-    choice = c1.radio(
-        "Your situation (or start from an example)",
-        keys,
+    """Your own monthly amount (default), or a ready-made example."""
+    choice = st.radio(
+        "Your situation",
+        [CUSTOM_PERSONA, *personas],
         horizontal=True,
         format_func=lambda k: "Custom" if k == CUSTOM_PERSONA else personas[k].label,
     )
+    left, right = st.columns(2)
     if choice != CUSTOM_PERSONA:
         persona = personas[choice]
-        c1.caption(persona.description)
         default = quotes.index(persona.quote) if persona.quote in quotes else 0
-        quote = c2.selectbox("Currency", quotes, index=default)
+        quote = left.selectbox("Currency", quotes, index=default)
+        right.caption(persona.description)
         return persona.model_copy(update={"quote": quote})
-    c1.caption("One conversion a month, on the first business day.")
-    quote = c2.selectbox("Currency", quotes)
-    amount = c3.number_input(
-        "Amount per month (€)", min_value=10, max_value=1_000_000, value=1_000, step=100
+    quote = left.selectbox("Currency", quotes)
+    amount = right.number_input(
+        "Amount per month (€)",
+        min_value=10,
+        max_value=1_000_000,
+        value=1_000,
+        step=100,
+        help="One conversion a month, on the first business day.",
     )
     return Persona(
         key=CUSTOM_PERSONA,
@@ -193,22 +194,25 @@ def persona_picker(personas: dict[str, Persona], quotes: list[str]) -> Persona:
 def cost_view(
     providers: dict[str, Provider],
     adjusted: set[str],
+    mix: Mix | None,
     personas: dict[str, Persona],
     wide: pd.DataFrame,
 ) -> None:
-    """Annual cost per provider, breakdown and break-even."""
+    """Annual cost per provider (and the mix), breakdown and break-even."""
+    st.markdown("### What will converting cost me in a year?")
     persona = persona_picker(personas, list(wide.columns))
     convs, year = year_of_conversions(persona, wide)
     costs = cost_by_provider(convs, providers)
-    volume = sum((c.amount_eur for c in convs), Decimal(0))
     labels = {k: p.label for k, p in providers.items()}
+    badges = [f"{p.label} {status_badge(p, adjusted)}" for p in providers.values()]
+    if mix is not None:
+        costs[MIX_KEY] = mix_cost(convs, providers, mix.shares_pct)
+        labels[MIX_KEY] = mix.name
+        badges.append(f"{mix.name} :violet-badge[{describe_mix(mix, labels)}]")
+    volume = sum((c.amount_eur for c in convs), Decimal(0))
     answer(insights.cost_verdict(costs, labels, volume))
-    st.markdown(" · ".join(f"{p.label} {status_badge(p, adjusted)}" for p in providers.values()))
-    st.plotly_chart(
-        charts.cost_breakdown_bar(costs, labels, f"Where the money goes ({year})"),
-        width="stretch",
-        theme=None,
-    )
+    st.markdown(" · ".join(badges))
+    chart(f"Where the money goes ({year})", charts.cost_breakdown_bar(costs, labels, ""))
     ranked = sorted(providers, key=lambda k: costs[k].total_eur)
     if len(ranked) >= 2:
         with st.expander("What fee would change the answer?"):
@@ -217,7 +221,8 @@ def cost_view(
         st.markdown(
             f"{len(convs)} conversions, {insights.eur(volume)} in total, in {year}. Cost = the "
             "provider's markup on the official daily rate, plus any weekend surcharge, fixed fee, "
-            "markup above a monthly allowance and (if ticked) the plan fee."
+            "markup above a monthly allowance and (if ticked) the plan fee. A mix sends each "
+            "share of every conversion through that provider, with its own fees."
         )
 
 
@@ -232,16 +237,16 @@ def break_even_panel(
         CUSTOM_KEY if CUSTOM_KEY in shown else ("bank_card" if "bank_card" in shown else ranked[-1])
     )
     others = [k for k in ranked if k != default_a]
-    c1, c2, c3 = st.columns(3)
-    a = c1.selectbox(
+    a = st.selectbox(
         "If",
         list(shown),
         index=list(shown).index(default_a),
         format_func=lambda k: shown[k].label,
     )
+    left, right = st.columns(2)
     b_opts = [k for k in shown if k != a] or others
-    b = c2.selectbox("is compared with", b_opts, format_func=lambda k: shown[k].label)
-    fee = c3.selectbox("changing its", PRICE_FIELDS, format_func=lambda f: fee_editor.LABELS[f])
+    b = left.selectbox("is compared with", b_opts, format_func=lambda k: shown[k].label)
+    fee = right.selectbox("changing its", PRICE_FIELDS, format_func=lambda f: fee_editor.LABELS[f])
     result = break_even(convs, shown[a].fees, shown[b].fees, fee)
     st.markdown(
         f"**{describe(result, shown[a].label, shown[b].label, getattr(shown[a].fees, fee))}**"
@@ -251,41 +256,39 @@ def break_even_panel(
         points,
         fee_editor.LABELS[fee],
         shown[a].color,
-        f"{shown[a].label}: annual cost as its {fee_editor.LABELS[fee].lower()} changes",
+        "",
         reference_eur=float(costs[b].total_eur),
         reference_label=shown[b].label,
         current_value=float(getattr(shown[a].fees, fee)),
     )
-    st.plotly_chart(fig, width="stretch", theme=None)
+    chart(f"{shown[a].label}: annual cost as its {fee_editor.LABELS[fee].lower()} changes", fig)
 
 
 def split_view(wide: pd.DataFrame) -> None:
     """Lump sum vs tranches."""
-    c1, c2, c3, c4 = st.columns(4)
-    quote = c1.selectbox("Currency", list(wide.columns), key="split.quote")
-    amount = c2.number_input(
+    st.markdown("### Should I convert a big payment in one go or in parts?")
+    row1 = st.columns(2)
+    quote = row1[0].selectbox("Currency", list(wide.columns), key="split.quote")
+    amount = row1[1].number_input(
         "Amount (€)", min_value=1_000, max_value=10_000_000, value=SPLIT_AMOUNT_EUR, step=1_000
     )
-    window = c3.slider(
-        "Over (business days)",
+    row2 = st.columns(2)
+    window = row2[0].slider(
+        "Spread over (business days)",
         5,
         60,
         SETTINGS.splitting_window_days,
         help="About 20 business days is one month.",
     )
     options = [n for n in (2, 4, 12, 20) if n <= window]
-    n = c4.selectbox(
-        "Parts",
+    n = row2[1].selectbox(
+        "Number of parts",
         options,
         index=options.index(SPLIT_PARTS) if SPLIT_PARTS in options else len(options) - 1,
     )
     summary = cached_split(wide[quote].dropna(), tuple(options), window)
     answer(insights.split_verdict(summary, n, float(amount)))
-    st.plotly_chart(
-        charts.splitting_fan(summary, f"EUR/{quote}: more parts, narrower range of results"),
-        width="stretch",
-        theme=None,
-    )
+    chart(f"EUR/{quote}: more parts, narrower range of results", charts.splitting_fan(summary, ""))
     with st.expander("How to read this"):
         st.markdown(
             "Each row is the range of results over every start date in the data, compared with "
@@ -297,17 +300,16 @@ def split_view(wide: pd.DataFrame) -> None:
 
 def weekend_view(wide: pd.DataFrame, providers: dict[str, Provider]) -> None:
     """Closure (weekend) risk."""
-    quote = st.columns([1, 3])[0].selectbox("Currency", list(wide.columns), key="wk.quote")
+    st.markdown("### Does it matter if I convert at the weekend?")
+    quote = st.columns(2)[0].selectbox("Currency", list(wide.columns), key="wk.quote")
     rates = wide[quote].dropna()
     surcharge, who = weekend_surcharge(providers)
     answer(insights.weekend_verdict(rates, SETTINGS.large_move_thresholds[0], surcharge, who))
     stats = closures.closure_stats(rates, SETTINGS.large_move_thresholds)
-    fig = charts.closure_ecdf(
-        closures.gap_returns(rates),
-        quote,
-        f"EUR/{quote}: share of moves larger than x, weekends vs weekdays",
+    chart(
+        f"EUR/{quote}: share of moves larger than x",
+        charts.closure_ecdf(closures.gap_returns(rates), quote, ""),
     )
-    st.plotly_chart(fig, width="stretch", theme=None)
     with st.expander("How to read this"):
         st.markdown(
             "There is no weekend data: a weekend move is the last official rate before a weekend "
@@ -322,18 +324,20 @@ def weekend_view(wide: pd.DataFrame, providers: dict[str, Provider]) -> None:
 
 def forecast_view(wide: pd.DataFrame) -> None:
     """Can you time the market? Inputs: how long you'd wait and how the trend rule looks back."""
-    c1, c2, c3, c4 = st.columns(4)
-    quote = c1.selectbox("Currency", list(wide.columns), key="fc.quote")
-    amount = c2.number_input(
+    st.markdown("### Can I wait for a better rate?")
+    row1 = st.columns(2)
+    quote = row1[0].selectbox("Currency", list(wide.columns), key="fc.quote")
+    amount = row1[1].number_input(
         "Amount (€)", min_value=100, max_value=10_000_000, value=10_000, step=1_000, key="fc.amt"
     )
-    horizon = c3.select_slider(
+    row2 = st.columns(2)
+    horizon = row2[0].select_slider(
         "Wait (business days)",
         options=WAIT_DAYS,
         value=20,
         help="About 20 business days is one month.",
     )
-    lookback = c4.select_slider(
+    lookback = row2[1].select_slider(
         "Trend rule looks back (days)",
         options=LOOKBACK_DAYS,
         value=SETTINGS.momentum_lookback_days,
@@ -341,10 +345,9 @@ def forecast_view(wide: pd.DataFrame) -> None:
     )
     results = cached_forecast(wide[quote].dropna(), (horizon,), lookback)
     answer(insights.forecast_verdict(results, amount_eur=float(amount)))
-    st.plotly_chart(
-        charts.forecast_ratio_bar(results, f"EUR/{quote}: above the line = worse than 'no change'"),
-        width="stretch",
-        theme=None,
+    chart(
+        f"EUR/{quote}: prediction error (above the line = worse than 'no change')",
+        charts.forecast_ratio_bar(results, ""),
     )
     with st.expander("How it's tested"):
         st.markdown(
@@ -381,8 +384,8 @@ def footer(providers: dict[str, Provider], source_label: str) -> None:
 
 
 def main() -> None:
-    """Page layout: a one-line why, then one tab per question."""
-    st.set_page_config(page_title="FX Conversion-Cost Analyser", page_icon="💶", layout="wide")
+    """Page layout: a one-line why, fees, then one tab per question."""
+    st.set_page_config(page_title="FX Conversion-Cost Analyser", page_icon="💶")
     st.html(CSS)
     panel, source_label = load_rates()
     wide = rates_wide(panel)
@@ -396,24 +399,23 @@ def main() -> None:
 
     st.title("What does converting euros really cost?")
     st.markdown(
-        "The fee is hidden in the exchange rate, and the rate moves every day. "
-        f"This page measures both in euros, on {span} years of official daily rates "
+        "The fee is hidden in the exchange rate, and the rate moves every day. This page "
+        f"measures both in euros, on {span} years of official daily rates "
         f"({first:%Y}–{latest:%Y})."
     )
 
-    providers, adjusted, warnings = current_providers(defaults)
+    providers, adjusted, mix, warnings = current_providers(defaults)
     for w in warnings:
         st.warning(w, icon="⚠️")
-    if adjusted or CUSTOM_KEY in providers:
+    if adjusted or CUSTOM_KEY in providers or mix is not None:
         st.info(
-            "Results use **Adjusted** fees. "
+            "Results use **Adjusted** fees or your own option. "
             "The link in your address bar reopens this exact scenario."
         )
 
-    st.caption("Pick a question below.")
     tabs = st.tabs(TABS)
     with tabs[0]:
-        cost_view(providers, adjusted, personas, wide)
+        cost_view(providers, adjusted, mix, personas, wide)
     with tabs[1]:
         split_view(wide)
     with tabs[2]:

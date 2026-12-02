@@ -39,18 +39,22 @@ COMPONENT_COLORS = {
 
 
 def _style(fig: go.Figure, title: str, *, height: int = 380) -> go.Figure:
+    """House style. An empty title leaves the heading to the page (it wraps on phones)."""
+    if title:
+        fig.update_layout(
+            title={
+                "text": title,
+                "x": 0,
+                "xanchor": "left",
+                "font": {"size": 18, "color": TEXT, "weight": 600},
+            }
+        )
     fig.update_layout(
-        title={
-            "text": title,
-            "x": 0,
-            "xanchor": "left",
-            "font": {"size": 18, "color": TEXT, "weight": 600},
-        },
         font={"family": FONT, "size": 13, "color": TEXT},
         plot_bgcolor="white",
         paper_bgcolor="white",
         height=height,
-        margin={"l": 60, "r": 20, "t": 70, "b": 50},
+        margin={"l": 10, "r": 50, "t": 70 if title else 10, "b": 40},
         legend={"orientation": "h", "y": -0.18, "x": 0},
     )
     axis = {

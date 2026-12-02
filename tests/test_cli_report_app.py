@@ -102,3 +102,33 @@ def test_app_smoke(monkeypatch: pytest.MonkeyPatch) -> None:
     assert any("Ignored invalid value" in w.value for w in at.warning)
     assert at.query_params["f.bank_card.markup_pct"] == "2.5"
     assert "f.bank_card.fixed_fee_eur" not in at.query_params
+
+
+def test_app_mix_from_link(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A shared link with a mix reopens it and keeps it in the URL."""
+    from streamlit.testing.v1 import AppTest
+
+    monkeypatch.chdir(ROOT)
+    at = AppTest.from_file(str(ROOT / "app" / "streamlit_app.py"), default_timeout=120)
+    at.query_params["mix_name"] = "Half and half"
+    at.query_params["mix.bank_card"] = "50"
+    at.query_params["mix.fintech_standard"] = "50"
+    at.run()
+    assert not at.exception, at.exception
+    assert any("Half and half" in m.value for m in at.markdown)
+    assert at.query_params["mix.bank_card"] == "50"
+    assert "mix.fintech_premium" not in at.query_params
+
+
+def test_app_fresh_load_has_no_adjusted_fees(monkeypatch: pytest.MonkeyPatch) -> None:
+    """With no link parameters every fee is a default: nothing may be labelled Adjusted."""
+    from streamlit.testing.v1 import AppTest
+
+    monkeypatch.chdir(ROOT)
+    at = AppTest.from_file(str(ROOT / "app" / "streamlit_app.py"), default_timeout=120)
+    at.run()
+    assert not at.exception, at.exception
+    assert not at.info and not at.warning
+    assert not any("Adjusted]" in m.value for m in at.markdown)
+    assert not any("Changed" in c.value for c in at.caption)
+    assert dict(at.query_params) == {}

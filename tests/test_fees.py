@@ -20,6 +20,7 @@ from fxcost.domain.fees import (
     parse_providers,
     parse_set_expressions,
 )
+from fxcost.domain.mix import Mix
 from fxcost.domain.models import Provider
 from fxcost.domain.scenario import from_query, to_query
 from fxcost.domain.sensitivity import break_even, describe, fee_sweep
@@ -192,3 +193,24 @@ def test_sweep_is_monotone_and_validates() -> None:
         fee_sweep(MONTHLY, fees(), "monthly_allowance_eur")
     with pytest.raises(ValueError, match="at least 2"):
         fee_sweep(MONTHLY, fees(), "markup_pct", 1)
+
+
+def test_mix_query_round_trip(providers: dict[str, Provider]) -> None:
+    mix = Mix("Split", {"bank_card": Decimal(60), "fintech_standard": Decimal(40)})
+    params = to_query([], mix=mix)
+    assert params == {"mix_name": "Split", "mix.bank_card": "60", "mix.fintech_standard": "40"}
+    decoded = from_query(params, providers).mix
+    assert decoded is not None and decoded.name == "Split"
+    assert decoded.used() == {"bank_card": Decimal(60), "fintech_standard": Decimal(40)}
+    assert decoded.shares_pct["fintech_premium"] == 0
+
+
+def test_mix_query_problems_warn(providers: dict[str, Provider]) -> None:
+    short = from_query({"mix.bank_card": "60"}, providers)
+    assert short.mix is None and "not 100%" in short.warnings[0]
+    bad = from_query({"mix.bank_card": "abc", "mix.unknown": "100"}, providers)
+    assert bad.mix is None
+    assert any("Ignored invalid value 'abc'" in w for w in bad.warnings)
+    assert any("Unknown provider 'unknown'" in w for w in bad.warnings)
+    named = from_query({"mix_name": "Mine", "mix.bank_card": "100"}, providers).mix
+    assert named is not None and named.name == "Mine"
