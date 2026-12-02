@@ -1,4 +1,4 @@
-.PHONY: setup fetch build validate report app test lint all demo snapshot
+.PHONY: setup fetch build validate report app test lint all demo snapshot web
 
 setup:
 	uv sync && uv run pre-commit install
@@ -37,3 +37,8 @@ demo:
 # refresh the compact dataset the deployed app ships with (see ADR 0006)
 snapshot:
 	uv run fxcost snapshot
+
+# pack the app into index.html, which runs in the browser with no server (stlite);
+# rerun after changing app/, src/ or config/ (a test fails while index.html is stale)
+web:
+	uv run fxcost web

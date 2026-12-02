@@ -6,3 +6,4 @@ tests/fixtures/** -text
 app/data/** -text
 # Generated report charts are not source code: keep them out of the language stats.
 reports/figures/*.html linguist-generated
+index.html linguist-generated

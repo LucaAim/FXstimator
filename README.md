@@ -1,14 +1,14 @@
 # FXSTIMATOR — FX conversion-cost analyser
 
 **What converting euros into another currency really costs, in euros: provider fees, weekend risk, timing and splitting, on 28 years of official exchange rates.**
-One Streamlit app answers four questions with a short verdict and one chart each. Every fee is sourced and adjustable, and the whole pipeline (fetch, validate, analyse, report) is reproducible from the command line.
+One Streamlit app answers four questions with a short verdict and one chart each. It also ships as **one self-contained HTML file**, [`index.html`](index.html), that runs the same Python code in your browser: no install, no server. Every fee is sourced and adjustable, and the whole pipeline (fetch, validate, analyse, report) is reproducible from the command line.
 
-**▶ Run it: `make demo && make app`** (see [Run it](#run-it))
+**▶ Live: [lucaaim.github.io/FXstimator](https://lucaaim.github.io/FXstimator/)** · or download [`index.html`](index.html) and double-click it
 
 [![CI](https://github.com/LucaAim/FXstimator/actions/workflows/ci.yml/badge.svg)](https://github.com/LucaAim/FXstimator/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-2E5BFF)
-![Streamlit](https://img.shields.io/badge/app-Streamlit-7B5CFF)
-![Tests](https://img.shields.io/badge/tests-119-2ea043)
+![Streamlit](https://img.shields.io/badge/app-Streamlit%20%C2%B7%20runs%20in%20the%20browser-7B5CFF)
+![Tests](https://img.shields.io/badge/tests-124-2ea043)
 ![Coverage](https://img.shields.io/badge/coverage-97%25-2ea043)
 ![Data](https://img.shields.io/badge/data-Banca%20d%27Italia%20%C2%B7%20ECB-c9a227)
 ![Code: MIT](https://img.shields.io/badge/code-MIT-blue)
@@ -102,22 +102,27 @@ data  ->  domain  ->  analytics  ->  viz  ->  app
 | `fxcost.insights` | the plain-language verdicts shown above each chart | none: pure |
 | `fxcost.viz` | Plotly figure builders, one colour per provider and strategy | none |
 | `app/` | Streamlit UI: calls the above, no business logic | reads data |
+| `fxcost.web` | packs the app, its config and the rate snapshot into `index.html` | writes one file |
 
 - **Fees as an argument.** The fee schedule is passed into the cost engine ([ADR 0005](docs/decisions/0005-fee-schedule-as-function-argument.md)), so user edits, break-even search and property tests all run the same pure functions.
 - **Two sources, reconciled.** Banca d'Italia is primary; the ECB is used only as a cross-check. On 28,592 overlapping rows they agree within 0.01% on 99.9965%.
 - **Reproducible.** Building twice gives identical bytes; the app ships a rate snapshot so it runs without network ([ADR 0006](docs/decisions/0006-ship-a-rate-snapshot-with-the-app.md)).
-- **Tested.** 119 tests (97% line coverage), including `hypothesis` property tests: cost is never negative, components sum to the total, and raising any fee never lowers the cost. `mypy --strict` and ruff run in CI on every push, with the offline demo.
+- **One file, in the browser.** `index.html` loads [stlite](https://github.com/whitphx/stlite) (Streamlit on Pyodide, Python compiled to WebAssembly) and mounts the app's own files, embedded in the page. The answers are computed by the same code as the Python app; where DuckDB isn't available, the data is read with pandas, and a test checks both paths return the same table. Another test fails whenever `index.html` is older than the code.
+- **Tested.** 124 tests (97% line coverage), including `hypothesis` property tests: cost is never negative, components sum to the total, and raising any fee never lowers the cost. `mypy --strict` and ruff run in CI on every push, with the offline demo.
 
 Decisions are recorded in [`docs/decisions/`](docs/decisions/); the method is in [`docs/methodology.md`](docs/methodology.md) and the data in the [data card](docs/data_card.md).
 
 ## Run it
 
-Requires [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 for you) and `make`.
+**In the browser:** open [lucaaim.github.io/FXstimator](https://lucaaim.github.io/FXstimator/), or double-click [`index.html`](index.html). The first visit downloads Python and the libraries (10 to 30 seconds), then everything runs on your device; the rates are inside the file.
+
+**From source:** requires [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 for you) and `make`.
 
 ```bash
 make setup   # uv sync + pre-commit hooks
 make demo    # build, validate and report on the committed 2019-2020 sample: no network
 make app     # open the app at http://localhost:8501
+make web     # rebuild index.html after changing app/, src/ or config/
 ```
 
 Full rebuild from the APIs (about 15 minutes, ~220 requests):
@@ -139,13 +144,14 @@ On Windows without `make`, run the commands in the [Makefile](Makefile) directly
 
 ```
 .
+├── index.html                # the whole app in one file, runs in the browser (built by `make web`)
 ├── app/
 │   ├── streamlit_app.py      # page layout: situation, fees panel, one tab per question
 │   ├── fee_editor.py         # fees panel: sourced defaults, your own bank, mixes
 │   ├── style.css             # visual layer
 │   └── data/                 # rate snapshot shipped with the app
 ├── config/                   # currencies, personas, provider fees (sourced, adjustable)
-├── src/fxcost/               # data / domain / analytics / insights / viz, cli.py, report.py
+├── src/fxcost/               # data / domain / analytics / insights / viz, cli.py, report.py, web.py
 ├── tests/                    # unit, property (hypothesis), end-to-end and app smoke tests + fixtures
 ├── scenarios/                # example fee files for `fxcost report --fees`
 ├── reports/                  # tables and figures written by `make report`

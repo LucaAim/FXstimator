@@ -1,4 +1,4 @@
-"""Typer CLI: fetch / build / validate / report / demo / snapshot."""
+"""Typer CLI: fetch / build / validate / report / demo / snapshot / web."""
 
 import logging
 import shutil
@@ -25,6 +25,7 @@ from fxcost.domain.fees import (
 from fxcost.errors import FxCostError
 from fxcost.report import build_report, validation_markdown, write_report
 from fxcost.settings import Settings, get_settings
+from fxcost.web import write_page
 
 app = typer.Typer(add_completion=False, help=__doc__, no_args_is_help=True)
 log = logging.getLogger("fxcost")
@@ -206,6 +207,16 @@ def snapshot() -> None:
     panel = read_panel(settings.fx_rates_path, source=PRIMARY_SOURCE)
     write_parquet(panel, settings.snapshot_path)
     typer.echo(f"wrote {len(panel)} rows to {settings.snapshot_path}")
+
+
+@app.command()
+def web(
+    out: Annotated[Path, typer.Option(help="Where to write the page.")] = Path("index.html"),
+) -> None:
+    """Pack the app into one index.html that runs in the browser (stlite), no server."""
+    root = Path(__file__).resolve().parents[2]
+    size = write_page(root, out)
+    typer.echo(f"wrote {out} ({size / 1024:.0f} KB): open it, or publish it with GitHub Pages")
 
 
 if __name__ == "__main__":  # pragma: no cover
