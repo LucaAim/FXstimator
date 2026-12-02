@@ -1,0 +1,13 @@
+# Scope for v1 (see docs/decisions/0003-exclude-pre-euro-history-from-v1.md).
+# Rate convention everywhere: units of quote currency per 1 EUR.
+base: EUR
+start_date: 1999-01-04
+quotes:
+  - code: USD
+    name: US dollar
+  - code: GBP
+    name: Pound sterling
+  - code: CHF
+    name: Swiss franc
+  - code: JPY
+    name: Japanese yen

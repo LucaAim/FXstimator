@@ -1,0 +1,5 @@
+# Example override file: `fxcost report --fees scenarios/my_bank.yaml`
+# Only the fields you list change; everything else keeps its sourced default.
+bank_card:
+  markup_pct: "1.5"
+  fixed_fee_eur: "1.0"

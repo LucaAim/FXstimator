@@ -1,0 +1,37 @@
+# Personas are behaviour, not code. Schedules are rules resolved against the
+# business-day calendar found in the data, never hard-coded dates.
+#
+# Rule kinds:
+#   monthly        one conversion per month on the first business day
+#   trips          `trips_per_year` trips starting on the 2nd Friday of each month in
+#                  `months`; `amount_eur` per trip is spent evenly over `trip_days`
+#                  consecutive calendar days (so weekends are included)
+
+student:
+  label: Student
+  description: Sends €500 abroad every month.
+  question: How much am I losing per year on conversions, and does the provider matter?
+  quote: GBP
+  schedule:
+    kind: monthly
+    amount_eur: "500"
+
+traveller:
+  label: Traveller
+  description: Spends about €3,000 abroad on 3 trips a year, card payments every day incl. weekends.
+  question: Does it matter if I pay at the weekend? Should I convert in advance?
+  quote: USD
+  schedule:
+    kind: trips
+    months: [4, 8, 12]
+    amount_eur: "1000"
+    trip_days: 7
+
+sme:
+  label: SME
+  description: Pays a USD supplier invoice of about €50,000 every month.
+  question: Should I convert the whole invoice at once or in tranches? What does timing risk look like?
+  quote: USD
+  schedule:
+    kind: monthly
+    amount_eur: "50000"

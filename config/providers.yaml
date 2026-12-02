@@ -1,0 +1,62 @@
+# Default fee schedules. Every value is an ADJUSTABLE ASSUMPTION.
+# - `verified: true`  -> read from `source_url` on `accessed_on`; `source_note` quotes it.
+# - `verified: false` -> placeholder. The app and reports label it "Unverified".
+#   Replace it with the figure from your own bank's fee sheet (foglio informativo).
+#
+# Percentages are in percent (1.0 = 1%). Money is EUR. Generic keys are used;
+# the real provider appears only next to its sourced fee page.
+
+bank_card:
+  label: Bank card
+  color: "#8c564b"
+  verified: false
+  source_url: null
+  accessed_on: null
+  source_note: >-
+    Placeholder, not sourced. Italian banks publish the foreign-currency card
+    commission in each card's foglio informativo; replace these values with yours.
+  fees:
+    markup_pct: "2.0"
+    weekend_surcharge_pct: "0"
+    fixed_fee_eur: "0"
+    monthly_allowance_eur: "0"
+    over_allowance_markup_pct: "2.0"
+    plan_fee_eur_month: "0"
+
+fintech_standard:
+  label: Fintech Standard
+  color: "#1f77b4"
+  verified: true
+  provider: Revolut (Standard plan, Italy)
+  source_url: https://www.revolut.com/en-IT/legal/standard-fees/
+  accessed_on: 2026-12-02
+  source_note: >-
+    Terms applying from 15 Oct 2026. "Exchange limit of EUR 1,000 per month. Fair usage
+    fee of 1%"; no fee on weekdays within the limit; "on weekends ... a 1% fee applies".
+    Subscription free. Revolut's own rate is assumed equal to the reference rate on weekdays.
+  fees:
+    markup_pct: "0"
+    weekend_surcharge_pct: "1.0"
+    fixed_fee_eur: "0"
+    monthly_allowance_eur: "1000"
+    over_allowance_markup_pct: "1.0"
+    plan_fee_eur_month: "0"
+
+fintech_premium:
+  label: Fintech Premium
+  color: "#2ca02c"
+  verified: true
+  provider: Revolut (Premium plan, Italy)
+  source_url: https://www.revolut.com/en-IT/legal/premium-fees/
+  accessed_on: 2026-12-02
+  source_note: >-
+    Terms applying from 15 Oct 2026. "€9.99 a month"; "Premium, Metal and Ultra: No
+    exchange limit. No fair usage fee." The page states no weekend exchange fee for
+    Premium, so 0 is used; check the app before relying on it.
+  fees:
+    markup_pct: "0"
+    weekend_surcharge_pct: "0"
+    fixed_fee_eur: "0"
+    monthly_allowance_eur: "0"
+    over_allowance_markup_pct: "0"
+    plan_fee_eur_month: "9.99"
