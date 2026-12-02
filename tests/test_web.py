@@ -70,3 +70,12 @@ def test_read_panel_without_duckdb_matches(monkeypatch: pytest.MonkeyPatch) -> N
     without = read_panel(SNAPSHOT, PRIMARY_SOURCE)
     pd.testing.assert_frame_equal(with_duckdb, without, check_dtype=False)
     assert len(without) > 0
+
+
+def test_page_template_is_fully_filled() -> None:
+    """Every @@PLACEHOLDER@@ is replaced, and the loading screen is there."""
+    page = build_page(ROOT)
+    shell = page.split('<script id="fx-bundle"', 1)[0]
+    assert "@@" not in shell
+    assert 'id="fx-loader"' in shell and 'id="fx-status"' in shell
+    assert page.count('<script id="fx-bundle"') == 1

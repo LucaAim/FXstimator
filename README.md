@@ -8,7 +8,7 @@ One Streamlit app answers four questions with a short verdict and one chart each
 [![CI](https://github.com/LucaAim/FXstimator/actions/workflows/ci.yml/badge.svg)](https://github.com/LucaAim/FXstimator/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-2E5BFF)
 ![Streamlit](https://img.shields.io/badge/app-Streamlit%20%C2%B7%20runs%20in%20the%20browser-7B5CFF)
-![Tests](https://img.shields.io/badge/tests-124-2ea043)
+![Tests](https://img.shields.io/badge/tests-125-2ea043)
 ![Coverage](https://img.shields.io/badge/coverage-97%25-2ea043)
 ![Data](https://img.shields.io/badge/data-Banca%20d%27Italia%20%C2%B7%20ECB-c9a227)
 ![Code: MIT](https://img.shields.io/badge/code-MIT-blue)
@@ -108,7 +108,7 @@ data  ->  domain  ->  analytics  ->  viz  ->  app
 - **Two sources, reconciled.** Banca d'Italia is primary; the ECB is used only as a cross-check. On 28,592 overlapping rows they agree within 0.01% on 99.9965%.
 - **Reproducible.** Building twice gives identical bytes; the app ships a rate snapshot so it runs without network ([ADR 0006](docs/decisions/0006-ship-a-rate-snapshot-with-the-app.md)).
 - **One file, in the browser.** `index.html` loads [stlite](https://github.com/whitphx/stlite) (Streamlit on Pyodide, Python compiled to WebAssembly) and mounts the app's own files, embedded in the page. The answers are computed by the same code as the Python app; where DuckDB isn't available, the data is read with pandas, and a test checks both paths return the same table. Another test fails whenever `index.html` is older than the code.
-- **Tested.** 124 tests (97% line coverage), including `hypothesis` property tests: cost is never negative, components sum to the total, and raising any fee never lowers the cost. `mypy --strict` and ruff run in CI on every push, with the offline demo.
+- **Tested.** 125 tests (97% line coverage), including `hypothesis` property tests: cost is never negative, components sum to the total, and raising any fee never lowers the cost. `mypy --strict` and ruff run in CI on every push, with the offline demo.
 
 Decisions are recorded in [`docs/decisions/`](docs/decisions/); the method is in [`docs/methodology.md`](docs/methodology.md) and the data in the [data card](docs/data_card.md).
 
