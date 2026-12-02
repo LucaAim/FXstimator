@@ -66,7 +66,7 @@ def test_split_verdict_on_random_walk(random_walk_rates: pd.Series) -> None:
     summary = summarise_outcomes(split_outcomes(random_walk_rates, (12,), 20))
     v = split_verdict(summary, 12, 50_000)
     assert "protects you from a bad day" in v.headline
-    assert "1 in 20" in v.detail and "€50,000" in v.detail
+    assert "1 in 20" in v.detail and "€50,000 in one go loses" in v.detail
     assert v.key_label == "less lost in a bad month"
     assert not v.key_number.startswith("−")
 
@@ -83,7 +83,7 @@ def test_split_verdict_no_help() -> None:
     assert "doesn't reduce your risk" in split_verdict(summary, 4, 1000).headline
     summary.loc[1, ["mean_pct", "p5_pct"]] = [0.5, 1.0]
     v = split_verdict(summary, 4, 1000)
-    assert "0.50 points better" in v.headline and "still €10 up" in v.detail
+    assert "0.50 points better" in v.headline and "still gains €10" in v.detail
 
 
 def test_weekend_verdict_known_answer() -> None:
@@ -92,16 +92,16 @@ def test_weekend_verdict_known_answer() -> None:
     rates = pd.Series(np.exp(np.cumsum(log_ret)), index=idx)
     v = weekend_verdict(rates, 0.01, surcharge_pct=1.0, surcharge_label="Fintech")
     assert v.headline == "Weekends are much riskier than weekdays."
-    assert "in 100% of cases, versus 0%" in v.detail
-    assert "Fintech's 1% weekend surcharge is bigger than the actual move in 0%" in v.detail
+    assert "over 100% of weekends, versus 0% of weekdays" in v.detail
+    assert "Fintech's 1% weekend fee exceeds the actual move 0% of the time" in v.detail
     assert v.key_number == "20.0×"
 
 
 def test_weekend_verdict_calm_weekends(random_walk_rates: pd.Series) -> None:
     v = weekend_verdict(random_walk_rates, 0.01, surcharge_pct=5.0)
     assert v.headline == "Weekends are only slightly riskier than weekdays."
-    assert "A 5% weekend surcharge is bigger than the actual move in 100%" in v.detail
-    assert "surcharge" not in weekend_verdict(random_walk_rates).detail
+    assert "A 5% weekend fee exceeds the actual move 100%" in v.detail
+    assert "fee" not in weekend_verdict(random_walk_rates).detail
 
 
 def results(momentum_ratio: float, pvalue: float) -> pd.DataFrame:

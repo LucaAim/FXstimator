@@ -169,9 +169,8 @@ def render(defaults: Mapping[str, Provider]) -> EditorResult:
     """Draw the editor in the sidebar and return the user's overrides."""
     st.sidebar.header("Your fees (optional)")
     st.sidebar.caption(
-        "Defaults come from each provider's public fee page. Change any number to match your "
-        "own bank or plan: results then show an **Adjusted** label. Not listed? Switch on "
-        "**Add my bank** at the bottom."
+        "Defaults are from public fee pages. Edit any value to match your bank; it will be "
+        "marked **Adjusted**."
     )
     overrides: Overrides = {}
     with st.sidebar:

@@ -82,7 +82,7 @@ def cost_verdict(
         headline=f"{_join(winners, 'and')} {verb} cheapest for you: {eur(low)} a year.",
         detail=detail + _driver(costs[dear], labels[dear]),
         key_number=eur(saving),
-        key_label="saved a year by picking the cheapest",
+        key_label="a year saved by switching",
     )
 
 
@@ -136,10 +136,9 @@ def split_verdict(summary: pd.DataFrame, n_tranches: int, amount_eur: float) -> 
             f"{direction} and changed the bad cases too."
         )
     detail = (
-        f"In a bad month (1 in 20), converting {eur(amount_eur)} in one go on a random day "
-        f"leaves you {_result(bad_lump)} versus the rate on day one; in {n_tranches} parts, "
-        f"{_result(bad_split)}. Worst case in the data: {eur(worst_lump)} in one go, "
-        f"{eur(worst_split)} in parts."
+        f"In a bad month (1 in 20), converting {eur(amount_eur)} in one go "
+        f"{_result(bad_lump)}; in {n_tranches} parts, {_result(bad_split)}. "
+        f"Worst case: {eur(worst_lump)} vs {eur(worst_split)}."
     )
     return Verdict(
         headline=headline,
@@ -158,7 +157,7 @@ def _rows(frame: pd.DataFrame, key: str, columns: tuple[str, ...]) -> dict[Any, 
 
 
 def _result(value: float) -> str:
-    return f"{eur(-value)} or more down" if value < 0 else f"still {eur(value)} up"
+    return f"loses {eur(-value)} or more" if value < 0 else f"still gains {eur(value)}"
 
 
 def weekend_verdict(
@@ -174,7 +173,6 @@ def weekend_verdict(
     col = f"share_gt_{threshold:.0%}"
     by = _rows(stats, "kind", (col, "mean_abs"))
     share_closure, share_ordinary = by[closures.CLOSURE][col], by[closures.ORDINARY][col]
-    typical = by[closures.CLOSURE]["mean_abs"] * 100
     if ratio < SLIGHTLY_RISKIER:
         headline = "Weekends are only slightly riskier than weekdays."
     elif ratio < MUCH_RISKIER:
@@ -182,23 +180,22 @@ def weekend_verdict(
     else:
         headline = "Weekends are much riskier than weekdays."
     detail = (
-        f"Between Friday's and Monday's rate (or around a holiday) the euro moved by more "
-        f"than {threshold:.0%} in {share_closure:.0%} of cases, versus {share_ordinary:.0%} "
-        f"from one weekday to the next. The typical weekend move is {typical:.2f}%."
+        f"The euro moved more than {threshold:.0%} over {share_closure:.0%} of weekends, "
+        f"versus {share_ordinary:.0%} of weekdays."
     )
     if surcharge_pct and surcharge_pct > 0:
         moves = np.abs(returns.loc[returns["kind"] == closures.CLOSURE, "log_ret"].to_numpy())
         covered = float((moves * 100 < surcharge_pct).mean()) if moves.size else float("nan")
         who = f"{surcharge_label}'s " if surcharge_label else "A "
         detail += (
-            f" {who}{surcharge_pct:g}% weekend surcharge is bigger than the actual move in "
-            f"{covered:.0%} of weekends, so convert on a weekday when you can."
+            f" {who}{surcharge_pct:g}% weekend fee exceeds the actual move {covered:.0%} of "
+            "the time: convert on a weekday when you can."
         )
     return Verdict(
         headline=headline,
         detail=detail,
         key_number=f"{ratio:.1f}×",
-        key_label="average weekend move vs a weekday move",
+        key_label="average weekend move vs a weekday's",
     )
 
 
@@ -214,17 +211,13 @@ def forecast_verdict(results: pd.DataFrame, alpha: float = 0.05) -> Verdict:
         horizon = max(row)
         change = (row[horizon]["rmse_vs_rw"] - 1) * 100
         word = "less" if change > 0 else "more"
-        trend = (
-            f" Following the recent trend was {abs(change):.0f}% {word} accurate over "
-            f"{horizon} days."
-        )
+        trend = f" Following the trend was {abs(change):.0f}% {word} accurate over {horizon} days."
     if winners.empty:
         return Verdict(
             headline="Nobody can predict the rate, so don't wait for a 'good day'.",
             detail=(
-                "We tested two common prediction rules on every business day in the data, using "
-                "only what was known that day. Neither beat simply assuming tomorrow's rate "
-                f"equals today's.{trend} Spreading the conversion is the safer lever."
+                "Two common prediction rules did no better than assuming tomorrow's rate "
+                f"equals today's.{trend}"
             ),
             key_number=f"0 of {tested}",
             key_label="prediction tests beat 'no change'",

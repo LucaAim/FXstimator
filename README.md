@@ -11,9 +11,9 @@
 
 Every fee is **adjustable**: start from sourced defaults and change any of them to model your own bank, a new pricing plan or a "what if". Results built on changed fees are labelled **Adjusted** and show the sourced default next to them.
 
-The app opens with what the data says in plain words, a three-step guide, and one tab per question (cost, splitting, weekends, timing), each starting with a short answer in euros.
+The app opens with four findings in plain words, then one tab per question (cost, splitting, weekends, timing), each starting with a short answer in euros.
 
-![Landing view: four findings in plain words and how to use the page](docs/img/app_overview.jpg)
+![Landing view: four findings in plain words, then one tab per question](docs/img/app_overview.jpg)
 
 ## Key findings
 
